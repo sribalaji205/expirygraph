@@ -290,7 +290,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 
 <main id="main">
   <div class="wrap hero">
-    <p class="status-pill">v0.1 in progress · core engine only · not on npm yet</p>
+    <p class="status-pill">v0.2 · core engine and CLI, built from source · not on npm yet</p>
     <h1>Catch expired resources before your workflow needs them.</h1>
     <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
     <div class="cta">
@@ -427,7 +427,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
   <section id="quick-start">
     <div class="wrap">
       <h2>Quick start (from source)</h2>
-      <p class="muted">Today only the core library exists. It is not published to npm yet, so you build it from the repository.</p>
+      <p class="muted">The core library and the command-line tool are built from the repository. Nothing is published to npm yet.</p>
       <div class="qs">
         <div class="qs-step">
           <h3>1. Build and test</h3>
@@ -435,10 +435,25 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 cd expirygraph
 bun install
 bun run verify     # typecheck, lint, tests, license check
-bun run build      # builds packages/core/dist</code></pre>
+bun run build      # builds the core library and the CLI</code></pre>
         </div>
         <div class="qs-step">
-          <h3>2. Validate the example above</h3>
+          <h3>2. Check the example with the CLI</h3>
+<pre><code>node packages/cli/dist/bin.js check \
+  examples/signed-url-worker/unsafe.yaml \
+  --now 2026-01-01T00:00:00Z</code></pre>
+          <p class="muted">Trimmed output from a real run. The command exits 1; the fixed <code>safe.yaml</code> exits 0.</p>
+<pre><code>VIOLATION Violations (1)
+  EG003 DEPENDENCY_EXPIRES_EARLIER [error]
+    resource input-video · operation download
+    needed until +40m · expires +30m · bounded by signing-credential
+    available 30m · required 40m · deficit 10m
+
+Result: VIOLATION · 1 violation(s), 0 unknown, 1 requirement(s) checked · exit 1</code></pre>
+          <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code> and <code>explain</code>; see the <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>.</p>
+        </div>
+        <div class="qs-step">
+          <h3>3. Or call the library</h3>
 <pre><code>import { fixedClock, validateWorkflow } from "@expirygraph/core";
 
 const report = validateWorkflow(
@@ -463,7 +478,7 @@ const report = validateWorkflow(
 );</code></pre>
         </div>
         <div class="qs-step">
-          <h3>3. Read the finding</h3>
+          <h3>4. Read the finding</h3>
           <p class="muted">Trimmed output from a real run of <code>scripts/smoke-dist.mjs</code> against the built package:</p>
 <pre><code>{
   "verdict": "VIOLATION",
@@ -518,8 +533,8 @@ const report = validateWorkflow(
     <div class="wrap">
       <h2>Roadmap</h2>
       <ol class="roadmap">
-        <li class="now"><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">in progress</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
-        <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag planned">planned</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
+        <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
+        <li class="now"><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
         <li><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag planned">planned</span></h3><p>Live validation and resource adapters.</p></div></li>
         <li><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag planned">planned</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
         <li><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag planned">planned</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
