@@ -1,0 +1,27 @@
+# Fixed: the approval request now expires after 10 minutes (the workflow
+# fails closed instead of waiting), so publishing finishes by minute 25,
+# inside the URL's 30 minutes.
+version: 1
+
+resources:
+  - id: upload-url
+    type: s3-presigned-url
+    ttl: 30m
+
+workflow:
+  id: release-approval
+  operations:
+    - id: prepare
+      maxDuration: 5m
+
+    - id: approval
+      kind: approval
+      dependsOn: [prepare]
+      maxDuration: 10m
+
+    - id: publish
+      dependsOn: [approval]
+      maxDuration: 10m
+      requiredResources:
+        - id: upload-url
+          semantics: ENTIRE_EXECUTION

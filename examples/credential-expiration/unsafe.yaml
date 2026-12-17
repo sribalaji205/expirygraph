@@ -1,0 +1,24 @@
+# A sync job calls an API with a 15-minute access token. Each attempt can
+# take 4 minutes and the job retries up to 4 times with exponential backoff
+# (1m, 2m, 4m). The last attempt can start at minute 19, after the token
+# has expired, so the final retries are doomed.
+version: 1
+
+resources:
+  - id: api-token
+    type: oauth-access-token
+    ttl: 15m
+
+workflow:
+  id: nightly-sync
+  operations:
+    - id: sync
+      maxDuration: 4m
+      retry:
+        maxAttempts: 4
+        backoff:
+          initial: 1m
+          multiplier: 2
+      requiredResources:
+        - id: api-token
+          semantics: START_ONLY

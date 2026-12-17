@@ -1,0 +1,36 @@
+# A video job downloads an S3 presigned URL. The URL itself is valid for
+# 60 minutes, but it was signed with temporary credentials that last 30
+# minutes, and a presigned URL stops working when its signing credentials
+# expire. The download starts after up to 25 minutes in the queue and
+# 15 minutes of preprocessing: at minute 40.
+version: 1
+
+resources:
+  - id: signing-credential
+    type: aws-sts
+    ttl: 30m
+
+  - id: input-video
+    type: s3-presigned-url
+    ttl: 60m
+    dependencies:
+      - id: signing-credential
+        relation: BOUNDED_BY
+
+workflow:
+  id: video-processing
+  operations:
+    - id: queue-wait
+      kind: queue
+      maxDuration: 25m
+
+    - id: preprocess
+      dependsOn: [queue-wait]
+      maxDuration: 15m
+
+    - id: download
+      dependsOn: [preprocess]
+      maxDuration: 10m
+      requiredResources:
+        - id: input-video
+          semantics: START_ONLY

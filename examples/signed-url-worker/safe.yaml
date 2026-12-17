@@ -1,0 +1,36 @@
+# Same job, fixed: the signing credentials now last 1 hour, longer than
+# the 40 minutes before the download starts plus a 5-minute safety buffer.
+version: 1
+
+options:
+  defaultSafetyBuffer: 5m
+
+resources:
+  - id: signing-credential
+    type: aws-sts
+    ttl: 1h
+
+  - id: input-video
+    type: s3-presigned-url
+    ttl: 60m
+    dependencies:
+      - id: signing-credential
+        relation: BOUNDED_BY
+
+workflow:
+  id: video-processing
+  operations:
+    - id: queue-wait
+      kind: queue
+      maxDuration: 25m
+
+    - id: preprocess
+      dependsOn: [queue-wait]
+      maxDuration: 15m
+
+    - id: download
+      dependsOn: [preprocess]
+      maxDuration: 10m
+      requiredResources:
+        - id: input-video
+          semantics: START_ONLY

@@ -1,0 +1,22 @@
+# Fixed: at most 3 attempts (backoff 1m, 2m), so the last attempt starts
+# by minute 11, while the 15-minute token is still valid.
+version: 1
+
+resources:
+  - id: api-token
+    type: oauth-access-token
+    ttl: 15m
+
+workflow:
+  id: nightly-sync
+  operations:
+    - id: sync
+      maxDuration: 4m
+      retry:
+        maxAttempts: 3
+        backoff:
+          initial: 1m
+          multiplier: 2
+      requiredResources:
+        - id: api-token
+          semantics: START_ONLY

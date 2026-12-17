@@ -1,0 +1,20 @@
+# Same checkpoint, resumed at 00:30: the 10-minute summary step finishes by
+# 00:40, before the link expires at 01:00.
+version: 1
+resumeAt: "2026-01-01T00:30:00Z"
+
+checkpoint:
+  id: research-agent
+  capturedAt: "2026-01-01T00:00:00Z"
+  resources:
+    - id: source-document
+      type: signed-url
+      createdAt: "2026-01-01T00:00:00Z"
+      ttl: 1h
+  remaining:
+    operations:
+      - id: summarize
+        maxDuration: 10m
+        requiredResources:
+          - id: source-document
+            semantics: ENTIRE_EXECUTION

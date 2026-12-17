@@ -10,15 +10,15 @@
     "node": ">=20"
   },
   "scripts": {
-    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
-    "build": "tsc -p packages/core/tsconfig.build.json",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit",
+    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/cli/tsconfig.build.json && node scripts/make-bin-executable.mjs",
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "licenses": "node scripts/check-licenses.mjs",
     "verify": "bun run typecheck && bun run lint && bun run test && bun run licenses",
-    "smoke": "node scripts/smoke-dist.mjs"
+    "smoke": "node scripts/smoke-dist.mjs && node scripts/smoke-cli.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

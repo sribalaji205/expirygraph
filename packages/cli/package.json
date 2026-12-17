@@ -1,0 +1,39 @@
+{
+  "name": "expirygraph",
+  "version": "0.1.0",
+  "description": "Command-line checks for incompatible resource lifetimes in workflows, async jobs and AI agent pipelines.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "expirygraph": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "keywords": [
+    "expiry",
+    "ttl",
+    "cli",
+    "workflow",
+    "reliability",
+    "ci"
+  ],
+  "dependencies": {
+    "@expirygraph/core": "workspace:*",
+    "commander": "15.1.0",
+    "yaml": "2.9.1"
+  }
+}

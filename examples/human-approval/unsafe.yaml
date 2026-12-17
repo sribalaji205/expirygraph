@@ -1,0 +1,27 @@
+# An agent prepares a release and asks a person to approve it. Approval can
+# take up to 4 hours. The upload URL it will publish to was created when the
+# workflow started and lasts 30 minutes.
+version: 1
+
+resources:
+  - id: upload-url
+    type: s3-presigned-url
+    ttl: 30m
+
+workflow:
+  id: release-approval
+  operations:
+    - id: prepare
+      maxDuration: 5m
+
+    - id: approval
+      kind: approval
+      dependsOn: [prepare]
+      maxDuration: 4h
+
+    - id: publish
+      dependsOn: [approval]
+      maxDuration: 10m
+      requiredResources:
+        - id: upload-url
+          semantics: ENTIRE_EXECUTION
