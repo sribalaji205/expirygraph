@@ -8,7 +8,7 @@ correctness problem.
 | Phase | Scope | Release | Status |
 |---|---|---|---|
 | 1 | Domain contracts, duration/timestamp utilities, resource registry, temporal graph engine, rules EG001–EG010, tests | v0.1 Temporal validation engine | **Done** (see "Phase 1 result" below) |
-| 2 | CLI (`init`, `check`, `graph --format mermaid`, `explain`, `simulate`, `mcp`), YAML/JSON config, structured reports, exit codes 0/1/2/3, example workflows | v0.2 Developer CLI | Not started |
+| 2 | CLI (`init`, `check`, `graph --format mermaid`, `explain`, `simulate`, `mcp`), YAML/JSON config, structured reports, exit codes 0/1/2/3, example workflows | v0.2 Developer CLI | **Done, not released** (see "Phase 2 result" below) |
 | 3 | Runtime SDK (registry lifecycle, events, cached verdicts, bounded refresh callbacks), generic / AWS / JWT / Redis metadata adapters, checkpoint validation API | v0.3 Runtime SDK | Not started |
 | 4 | MCP server (stdio), agent examples A–D, local integration tests | v0.4 AI agent MCP server | Not started |
 | 5 | TypeScript pattern analyzer, GitHub Actions integration, benchmarks (100 / 1 000 / 10 000 resources), VitePress docs | v0.5 Automatic discovery | Not started |
@@ -101,4 +101,65 @@ Before it is live, the repository owner must enable Pages with source
 only read `robots.txt` at the host root (`sribalaji205.github.io/robots.txt`),
 so `site/robots.txt` is informational; submit `sitemap.xml` in Google Search
 Console instead.
+
+## Phase 2 result (17 Dec 2026)
+
+New package `packages/cli` (npm name `expirygraph`, bin `expirygraph`), with
+Commander 15.1.0 (MIT) and yaml 2.9.1 (ISC). Reference: [cli.md](cli.md).
+
+- **Commands:** `init`, `check` (text or `--format json`), `graph --format
+  mermaid`, `explain`, `simulate` (text or JSON), `mcp` (planned notice, exit 2),
+  plus `--help`, `--version` and `--no-color`.
+- **Exit codes:** 0 passed, 1 violations, 2 invalid input or error, 3 `UNKNOWN`.
+  `--no-fail-on-unknown` turns 3 into 0; `--now` pins the clock.
+- **Config loading:** YAML or JSON by extension, else sniffed. Size checked
+  before reading (1 MiB), depth 64, 250 000 values, exactly one YAML document,
+  core schema, unknown tags and duplicate keys rejected, alias expansion capped
+  at 100, `__proto__` / `constructor` / `prototype` rejected anywhere. Errors
+  name the field path; secrets are redacted in errors and reports; reports
+  show the file name only.
+- **Checkpoint files:** a top-level `checkpoint` (plus optional `resumeAt`)
+  runs `validateCheckpoint`.
+- **Examples:** `examples/` has four scenarios, each with `unsafe.yaml`
+  (exit 1) and `safe.yaml` (exit 0); READMEs show real output.
+
+Checks, all on the devbox in a container with `--network none` (Node
+24.22.3, Bun 1.4.5 for install only):
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `tsc -p packages/core/tsconfig.json` and `packages/cli/tsconfig.json` (TS 7.0.2) | 0 errors |
+| Lint and format | `biome check .` | 68 files, no errors |
+| Tests | `vitest run` | 9 files, 182 passed (core 128, CLI 54), 0 failed |
+| Coverage | `vitest run --coverage` (core and CLI sources) | 94.82% statements, 84.45% branches, 96.02% functions, 95.69% lines |
+| Licenses | `node scripts/check-licenses.mjs` | 58 packages, passed (only the documented `lightningcss` test-tool exception) |
+| Build | `bun run build` (core, CLI, executable bit) | OK |
+| Smoke | `scripts/smoke-dist.mjs`, `scripts/smoke-cli.mjs` under plain Node | core §10 example VIOLATION; all 8 example files give the expected exit code; a reader closing the pipe early keeps exit 1 without an EPIPE crash (9/9 ok) |
+
+Core was not changed in Phase 2.
+
+### Decisions made in Phase 2
+
+- The CLI needs Node 22.12 or newer (Commander 15's minimum); the core library
+  still supports Node 20.
+- `UNKNOWN` fails by default (exit 3), as the spec requires that missing
+  information is never treated as safe.
+- YAML documents after the first are an error: `parseDocument` would silently
+  ignore them.
+- The `yaml` library's own warnings are silenced and turned into errors,
+  because Node's warning output could quote parts of the input.
+- Tests and typecheck resolve `@expirygraph/core` to its source (Vitest alias,
+  TS `paths`), so no build is needed before testing; the build and smoke runs
+  use the real package entry points.
+- `graph` is for workflow files only; `simulate` shows requirement rows only
+  for workflow files.
+
+### Known limitations (Phase 2)
+
+- Not published to npm; run from source (`node packages/cli/dist/bin.js`).
+- No config discovery, watch mode or multi-file workflows.
+- Messages from core use offsets from the workflow start, so for checkpoint
+  files (which start at `resumeAt`) an expired resource reads like
+  "expired at -2h, before resume at +0ms".
+- `mcp` is a placeholder until Phase 4.
 

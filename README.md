@@ -14,9 +14,9 @@ may need a resource **after that resource has expired**.
 It runs locally, needs no LLM, API key, cloud account or database, and makes no
 network requests.
 
-> **Status: v0.1 (Phase 1): the core engine.** The CLI, runtime SDK, adapters
-> and MCP server are planned (see [Roadmap](#roadmap)) and do not exist yet.
-> Nothing is published to npm yet.
+> **Status: v0.1 core engine and v0.2 CLI, built from source.** The runtime
+> SDK, adapters and MCP server are planned (see [Roadmap](#roadmap)) and do not
+> exist yet. Nothing is published to npm yet.
 
 ---
 
@@ -64,15 +64,49 @@ technical choices are:
 
 ## Quick start (from source)
 
-Requirements: [Bun](https://bun.sh) 1.4 or newer and Node.js 20 or newer.
+Requirements: [Bun](https://bun.sh) 1.4 or newer; Node.js 20 or newer for the
+core library, 22.12 or newer for the CLI.
 
 ```sh
 git clone <this repository> expirygraph
 cd expirygraph
 bun install
 bun run verify     # typecheck, lint, tests, license check
-bun run build      # builds packages/core/dist
+bun run build      # builds packages/core/dist and packages/cli/dist
 ```
+
+### With the CLI
+
+```sh
+node packages/cli/dist/bin.js check examples/signed-url-worker/unsafe.yaml --now 2026-01-01T00:00:00Z
+```
+
+Output, captured from a real run (`NO_COLOR=1`); the command exits 1:
+
+```text
+ExpiryGraph workflow video-processing
+  file unsafe.yaml · evaluated 2026-01-01T00:00:00.000Z · starts 2026-01-01T00:00:00.000Z
+
+VIOLATION Violations (1)
+  EG003 DEPENDENCY_EXPIRES_EARLIER [error]
+    resource input-video · operation download
+    Operation "download" needs "input-video" at +40m (START_ONLY: when its latest attempt starts), but "input-video" is valid only until +30m, because it is bounded by "signing-credential" (path input-video → signing-credential); its own expiry at +1h would have been enough. Lifetime deficit: 10m.
+    needed until +40m · expires +30m · bounded by signing-credential
+    available 30m · required 40m · deficit 10m
+    path: input-video -> signing-credential
+    assumes: "input-video" has no createdAt; it is assumed to be issued at the workflow start.
+    assumes: "signing-credential" has no createdAt; it is assumed to be issued at the workflow start.
+    fix (EXTEND_DEPENDENCY_LIFETIME): Extend the lifetime of "signing-credential" (or sign "input-video" with longer-lived credentials), or refresh "signing-credential" and reissue "input-video" before "download".
+    also matched: EG002, EG004
+
+Result: VIOLATION · 1 violation(s), 0 unknown, 1 requirement(s) checked · exit 1
+```
+
+Raise `signing-credential`'s `ttl` above 40m (see
+[`safe.yaml`](examples/signed-url-worker/safe.yaml)) and the result is `VALID`
+with exit 0. More scenarios in [examples/](examples/).
+
+### With the library
 
 ```ts
 import { fixedClock, validateWorkflow } from "@expirygraph/core";
@@ -138,6 +172,24 @@ example against the built package):
 (Some evidence fields and the assumption list are trimmed here for length.)
 Raise the credential TTL to `90m` and the verdict becomes `VALID`.
 
+## CLI (v0.2)
+
+| Command | Purpose |
+|---|---|
+| `expirygraph init [file]` | Write an example configuration (refuses to overwrite without `--force`). |
+| `expirygraph check <file> [--format json] [--no-fail-on-unknown] [--now <iso>]` | Validate a workflow or checkpoint file. |
+| `expirygraph graph <file> --format mermaid` | Mermaid diagram of resources, operations and requirements, violations highlighted. |
+| `expirygraph explain [rule]` | Describe a rule (`EG003` or `DEPENDENCY_EXPIRES_EARLIER`), or list all. |
+| `expirygraph simulate <file>` | Timeline: operation windows, resource expiries, where each requirement lands. |
+| `expirygraph mcp` | Planned for v0.4; exits 2 for now. |
+
+Exit codes: **0** passed · **1** confirmed violations · **2** invalid input or
+error · **3** inconclusive (`UNKNOWN`). `UNKNOWN` fails by default because
+missing information is never treated as safe; `--no-fail-on-unknown` lets CI
+pass on it. YAML and JSON are supported, colour follows the terminal and
+`NO_COLOR`, and `--now` makes output reproducible. JSON report schema, input
+limits and more: [docs/cli.md](docs/cli.md).
+
 ## Core API (v0.1)
 
 | Function / class | Purpose |
@@ -184,8 +236,8 @@ Full model: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Architecture
 
 ```
-                ┌─────────────── planned ───────────────┐
-  CLI (v0.2)    SDK + adapters (v0.3)    MCP server (v0.4)    analyzer (v0.5)
+  built          ┌──────────────── planned ────────────────┐
+  CLI (v0.2)     SDK + adapters (v0.3)   MCP server (v0.4)   analyzer (v0.5)
        │                │                      │                   │
        └────────────────┴──────────┬───────────┴───────────────────┘
                                    ▼
@@ -224,7 +276,7 @@ See [SECURITY.md](SECURITY.md) and the threat model in
 | Version | Milestone | Status |
 |---|---|---|
 | v0.1 | **Temporal validation engine**: resource dependency graphs and deterministic constraints | Done |
-| v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Planned |
+| v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Built from source, not released |
 | v0.3 | **Runtime SDK**: live validation and resource adapters | Planned |
 | v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Planned |
 | v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Planned |

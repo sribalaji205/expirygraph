@@ -273,8 +273,8 @@ EG002. Structural findings use keys such as `cycle:<ids>` and `missing:<from>:<t
 
 | Package | Depends on | Responsibility | Status |
 |---|---|---|---|
-| `@expirygraph/core` | `zod` | Contracts, time utilities, registry, engine, rules. No I/O. | Phase 1 |
-| `@expirygraph/cli` | core, `commander`, `yaml` | `init`, `check`, `graph`, `explain`, `simulate`, `mcp`. Exit codes 0/1/2/3. | Phase 2 |
+| `@expirygraph/core` | `zod` | Contracts, time utilities, registry, engine, rules. No I/O. | Phase 1 (built) |
+| `expirygraph` (CLI, `packages/cli`) | core, `commander`, `yaml` | `init`, `check`, `graph`, `explain`, `simulate`, `mcp`. Exit codes 0/1/2/3. Config loading and input limits. See [docs/cli.md](docs/cli.md). | Phase 2 (built) |
 | `@expirygraph/sdk` | core | Runtime registry, events, caching, bounded refresh callbacks, adapters. | Phase 3 |
 | `@expirygraph/adapter-aws` / `-jwt` / `-redis` | core | Metadata extraction only. No secrets stored. | Phase 3 |
 | `@expirygraph/mcp-server` | sdk, `@modelcontextprotocol/sdk` | Stdio MCP tools; per-process state, limits. | Phase 4 |
