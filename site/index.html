@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExpiryGraph: catch expired resources before they fail</title>
+<meta name="description" content="ExpiryGraph is an open-source TypeScript engine that finds signed URLs, credentials and tokens that expire before your workflow or AI agent needs them.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://sribalaji205.github.io/expirygraph/">
+<meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ExpiryGraph">
+<meta property="og:title" content="ExpiryGraph: catch expired resources before they fail">
+<meta property="og:description" content="Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows, before they fail.">
+<meta property="og:url" content="https://sribalaji205.github.io/expirygraph/">
+<meta property="og:image" content="https://sribalaji205.github.io/expirygraph/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ExpiryGraph: a timeline where a signed URL expires at minute 30 but the download needs it at minute 40, flagged as EG003.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ExpiryGraph: catch expired resources before they fail">
+<meta name="twitter:description" content="Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows, before they fail.">
+<meta name="twitter:image" content="https://sribalaji205.github.io/expirygraph/og-image.png">
+<meta name="twitter:image:alt" content="ExpiryGraph: a timeline where a signed URL expires at minute 30 but the download needs it at minute 40, flagged as EG003.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://sribalaji205.github.io/expirygraph/#website",
+      "name": "ExpiryGraph",
+      "url": "https://sribalaji205.github.io/expirygraph/",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://sribalaji205.github.io/expirygraph/#code",
+      "name": "ExpiryGraph",
+      "description": "Open-source temporal reliability engine that detects when an operation may need a resource after that resource has expired.",
+      "url": "https://sribalaji205.github.io/expirygraph/",
+      "codeRepository": "https://github.com/sribalaji205/expirygraph",
+      "programmingLanguage": "TypeScript",
+      "runtimePlatform": "Node.js",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isPartOf": { "@id": "https://sribalaji205.github.io/expirygraph/#website" }
+    }
+  ]
+}
+</script>
+<script>try{const t=localStorage.getItem("eg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch{}</script>
+<style>
+:root {
+  --bg: #fbfaf8;
+  --surface: #ffffff;
+  --surface-2: #f2f0ec;
+  --text: #1c1b19;
+  --muted: #5d5a54;
+  --border: #e2ded7;
+  --accent: #b23a0a;
+  --accent-soft: #fde8dc;
+  --ok: #1a6b43;
+  --ok-soft: #dcf2e6;
+  --bad: #b02020;
+  --bad-soft: #fde2e2;
+  --warn: #7a5200;
+  --warn-soft: #fbefcf;
+  --bar: #5b6b8c;
+  --bar-soft: #d9deea;
+  --code-bg: #f4f2ee;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121211;
+    --surface: #1b1b19;
+    --surface-2: #242421;
+    --text: #ecebe7;
+    --muted: #a8a59d;
+    --border: #33322e;
+    --accent: #ff8a50;
+    --accent-soft: #3a2317;
+    --ok: #5fd39a;
+    --ok-soft: #16301f;
+    --bad: #ff6b6b;
+    --bad-soft: #3b1a1a;
+    --warn: #e8b84a;
+    --warn-soft: #352a10;
+    --bar: #93a3c4;
+    --bar-soft: #2c3344;
+    --code-bg: #1f1f1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121211;
+  --surface: #1b1b19;
+  --surface-2: #242421;
+  --text: #ecebe7;
+  --muted: #a8a59d;
+  --border: #33322e;
+  --accent: #ff8a50;
+  --accent-soft: #3a2317;
+  --ok: #5fd39a;
+  --ok-soft: #16301f;
+  --bad: #ff6b6b;
+  --bad-soft: #3b1a1a;
+  --warn: #e8b84a;
+  --warn-soft: #352a10;
+  --bar: #93a3c4;
+  --bar-soft: #2c3344;
+  --code-bg: #1f1f1c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-x: hidden;
+}
+a { color: var(--accent); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.875em; }
+:not(pre) > code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-block: 16px;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+.brand svg { flex: none; }
+.top-links { display: flex; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #1b1b19; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #1b1b19; } }
+.hero { padding-block: 40px 24px; }
+.status-pill {
+  display: inline-block; margin-top: 0; font-size: 13px; font-weight: 600; color: var(--warn);
+  background: var(--warn-soft); border-radius: 999px; padding: 3px 12px; margin-bottom: 16px;
+}
+h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; }
+.lede { font-size: clamp(17px, 2.4vw, 20px); color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+section { padding: 36px 0; border-top: 1px solid var(--border); }
+h2 { font-size: clamp(22px, 3.4vw, 30px); letter-spacing: -0.01em; margin: 0 0 12px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+}
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.examples { margin: 0; padding-left: 20px; }
+.examples li { margin: 4px 0; }
+
+/* Scenario figure */
+.figure { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.seg { border: 0; margin: 0 0 12px; min-inline-size: 0; display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 4px; flex-wrap: nowrap; max-width: 100%; }
+.seg button {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 480px) { .figure { padding: 12px 8px; } .seg button { padding: 6px 10px; font-size: 13px; white-space: nowrap; } }
+.scenario [hidden] { display: none; }
+.scenario { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+.scenario text { font-family: inherit; fill: var(--text); }
+.scenario .lbl { font-size: 14px; font-weight: 600; }
+.scenario .sub { font-size: 13px; fill: var(--muted); }
+.scenario .tick { font-size: 12px; fill: var(--muted); }
+.scenario .axis { stroke: var(--border); stroke-width: 1; }
+.scenario .grid-line { stroke: var(--border); stroke-dasharray: 2 4; }
+.scenario .b-cred { fill: var(--bar); }
+.scenario .b-own { fill: var(--bar-soft); stroke: var(--bar); stroke-dasharray: 4 3; }
+.scenario .b-eff { fill: var(--bar); }
+.scenario .b-op { fill: var(--surface-2); stroke: var(--border); }
+.scenario .b-dl { fill: var(--surface-2); stroke: var(--border); }
+.scenario .op-txt { font-size: 13px; fill: var(--text); }
+.scenario .playhead { stroke: var(--accent); stroke-width: 2; }
+.scenario .ph-dot { fill: var(--accent); }
+.scenario .gap { fill: var(--bad-soft); stroke: var(--bad); }
+.scenario .fail-x { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
+.scenario .box-bad { fill: var(--bad-soft); stroke: var(--bad); }
+.scenario .box-ok { fill: var(--ok-soft); stroke: var(--ok); }
+.scenario .t-bad { fill: var(--bad); font-weight: 700; }
+.scenario .t-ok { fill: var(--ok); font-weight: 700; }
+.scenario .exp-line { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.caption { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
+
+/* Animation: play head runs 0 -> 50 min of model time in 6 s */
+@keyframes run { from { transform: translateX(0); } to { transform: translateX(218.67px); } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes turnRed { to { fill: var(--bad-soft); stroke: var(--bad); } }
+.anim .ph { animation: run 6s linear forwards; }
+.anim .late { opacity: 0; animation: appear 0.3s ease-out 4.8s forwards; }
+.anim .dl-bar { animation: turnRed 0.3s ease-out 4.8s forwards; }
+.anim-with .reveal { opacity: 0; animation: appear 0.5s ease-out forwards; }
+.anim-with .reveal.d1 { animation-delay: 0.2s; }
+.anim-with .reveal.d2 { animation-delay: 0.7s; }
+.anim-with .reveal.d3 { animation-delay: 1.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .anim .ph { animation: none; transform: translateX(218.67px); }
+  .anim .late, .anim-with .reveal { animation: none; opacity: 1; }
+  .anim .dl-bar { animation: none; fill: var(--bad-soft); stroke: var(--bad); }
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+td code { white-space: nowrap; }
+@media (max-width: 600px) {
+  .rules thead { display: none; }
+  .rules tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .rules tr:last-child { border-bottom: 0; }
+  .rules td { border: 0; padding: 0; }
+  .rules td:nth-child(3) { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+}
+
+.verdicts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.verdict { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--border); background: var(--surface); }
+.verdict strong { display: inline-block; font-size: 13px; letter-spacing: 0.04em; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+.v-ok strong { background: var(--ok-soft); color: var(--ok); }
+.v-bad strong { background: var(--bad-soft); color: var(--bad); }
+.v-unk strong { background: var(--warn-soft); color: var(--warn); }
+.verdict p { margin: 0; color: var(--muted); font-size: 15px; }
+
+/* Roadmap */
+.roadmap { list-style: none; margin: 0; padding: 0; }
+.roadmap > li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.roadmap > li:last-child { border-bottom: 0; }
+.ver { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; background: var(--surface-2); border-radius: 999px; text-align: center; padding: 3px 0; height: fit-content; }
+.roadmap .now .ver { background: var(--accent-soft); color: var(--accent); }
+.roadmap .stable .ver { background: var(--ok-soft); color: var(--ok); }
+.roadmap h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag.planned { background: var(--surface-2); color: var(--muted); }
+.roadmap p { margin: 0; color: var(--muted); font-size: 15px; }
+
+.qs { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.qs-step { min-width: 0; }
+.qs-step h3 { font-size: 15px; }
+footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+.skip:focus { left: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="brand" href="./" aria-label="ExpiryGraph home">
+    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M16 8v8l5 4" stroke="var(--accent)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+    ExpiryGraph
+  </a>
+  <nav class="top-links" aria-label="Primary">
+    <button class="btn" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+    <a class="btn" href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <p class="status-pill">v0.1 in progress · core engine only · not on npm yet</p>
+    <h1>Catch expired resources before your workflow needs them.</h1>
+    <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
+    <div class="cta">
+      <a class="btn primary" href="#quick-start">Read the quick start</a>
+      <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
+    </div>
+  </div>
+
+  <section id="problem">
+    <div class="wrap">
+      <h2>The problem</h2>
+      <p>Signed URLs, temporary credentials, tokens, cache entries and temporary files all stop working at some point. Queues, retries, human approvals and checkpoints all add waiting time. When the waiting is longer than the lifetime, the operation fails late, often far from the code that created the resource.</p>
+      <p>ExpiryGraph models each resource's lifetime and each operation's timing, then tells you <strong>deterministically</strong> whether any operation may need a resource after it has expired. It runs locally, needs no LLM, API key, cloud account or database, and makes no network requests.</p>
+      <ul class="examples">
+        <li>A presigned S3 URL expires while a job waits in a queue.</li>
+        <li>A URL expires earlier because the credentials that signed it expire.</li>
+        <li>An AI agent resumes from a checkpoint holding a stale document link.</li>
+        <li>A human approval takes longer than a token's remaining lifetime.</li>
+        <li>A retry runs after the credential it needs has expired.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="example">
+    <div class="wrap">
+      <h2>One example, two outcomes</h2>
+      <p class="muted">A video job: the signed URL is valid for 60 minutes, but it was signed with a credential that lasts only 30. The download starts after 25 minutes of queueing and 15 of preprocessing.</p>
+      <div class="figure">
+        <fieldset class="seg">
+          <legend class="sr-only">Choose view</legend>
+          <button type="button" id="btn-without" aria-pressed="true">Without ExpiryGraph</button>
+          <button type="button" id="btn-with" aria-pressed="false">With ExpiryGraph</button>
+        </fieldset>
+        <svg class="scenario" id="scenario" viewBox="0 0 360 292" role="img" aria-labelledby="sc-title sc-desc">
+          <title id="sc-title">Signed URL scenario timeline</title>
+          <desc id="sc-desc">Timeline from 0 to 60 minutes. The signing credential lasts 30 minutes; the signed URL's own lifetime is 60 minutes but it is bounded by the credential, so it really ends at 30. The download starts at minute 40.</desc>
+
+          <!-- axis: x(m) = 16 + m * 5.4667 -->
+          <g>
+            <line class="axis" x1="16" y1="32" x2="344" y2="32"/>
+            <g class="tick">
+              <text x="16" y="22" text-anchor="start">0</text>
+              <text x="70.7" y="22" text-anchor="middle">10</text>
+              <text x="125.3" y="22" text-anchor="middle">20</text>
+              <text x="180" y="22" text-anchor="middle">30</text>
+              <text x="234.7" y="22" text-anchor="middle">40</text>
+              <text x="289.3" y="22" text-anchor="middle">50</text>
+              <text x="344" y="22" text-anchor="end">60m</text>
+            </g>
+            <line class="grid-line" x1="180" y1="32" x2="180" y2="202"/>
+            <line class="grid-line" x1="234.7" y1="32" x2="234.7" y2="202"/>
+          </g>
+
+          <!-- signing credential -->
+          <text class="lbl" x="16" y="54">signing-credential</text>
+          <text class="sub" x="344" y="54" text-anchor="end">ttl 30m</text>
+          <rect class="b-cred" x="16" y="60" width="164" height="14" rx="3"/>
+
+          <!-- signed URL -->
+          <text class="lbl" x="16" y="96">input-video (signed URL)</text>
+          <text class="sub" x="344" y="96" text-anchor="end">ttl 60m</text>
+          <rect class="b-own" x="16" y="102" width="328" height="14" rx="3"/>
+          <rect class="b-eff" x="16" y="102" width="164" height="14" rx="3"/>
+
+          <!-- workflow -->
+          <text class="lbl" x="16" y="146">workflow</text>
+          <rect class="b-op" x="16" y="152" width="136.7" height="22" rx="4"/>
+          <text class="op-txt" x="84.3" y="167.5" text-anchor="middle">queue-wait 25m</text>
+          <rect class="b-op" x="152.7" y="152" width="82" height="22" rx="4"/>
+          <rect class="b-dl dl-bar" x="234.7" y="152" width="54.7" height="22" rx="4"/>
+          <text class="op-txt" x="193.7" y="190" text-anchor="middle">preprocess 15m</text>
+          <text class="op-txt" x="262" y="204" text-anchor="middle">download</text>
+
+          <!-- WITHOUT: run it and watch it fail -->
+          <g id="view-without">
+            <g class="ph">
+              <line class="playhead" x1="16" y1="32" x2="16" y2="178"/>
+              <circle class="ph-dot" cx="16" cy="32" r="4"/>
+            </g>
+            <g class="late">
+              <line class="fail-x" x1="255" y1="157" x2="269" y2="169" />
+              <line class="fail-x" x1="269" y1="157" x2="255" y2="169" />
+              <rect class="box-bad" x="16" y="216" width="328" height="68" rx="8"/>
+              <text class="t-bad" x="28" y="242" font-size="15">Fails at minute 40, in production</text>
+              <text class="sub" x="28" y="264">The URL stopped working at minute 30.</text>
+            </g>
+          </g>
+
+          <!-- WITH: flagged before the run -->
+          <g id="view-with" hidden>
+            <g class="reveal d1">
+              <line class="exp-line" x1="180" y1="98" x2="180" y2="122"/>
+              <rect class="gap" x="180" y="102" width="54.7" height="14" rx="2"/>
+              <text class="t-bad" x="207.3" y="133" text-anchor="middle" font-size="12">10m short</text>
+            </g>
+            <g class="reveal d2">
+              <rect class="box-bad" x="16" y="216" width="328" height="68" rx="8"/>
+              <text class="t-bad" x="28" y="238" font-size="15">Flagged before the run: EG003</text>
+              <text class="sub" x="28" y="258">VIOLATION · needed 40m, valid until 30m</text>
+              <text class="sub" x="28" y="275">Fix: extend or refresh the credential</text>
+            </g>
+          </g>
+        </svg>
+        <p class="caption" id="caption">Without lifetime checks the job is started and the play head runs: at minute 40 the download needs a URL that died at minute 30.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="semantics">
+    <div class="wrap">
+      <h2>When a resource must be valid</h2>
+      <p class="muted">Not every resource has to outlive the whole operation. Each requirement says which moments count.</p>
+      <div class="grid">
+        <div class="card"><h3><code>START_ONLY</code></h3><p>Valid when the operation starts. A download that has already begun can finish.</p></div>
+        <div class="card"><h3><code>ENTIRE_EXECUTION</code></h3><p>Valid from start to finish. The default when nothing is stated, because it is the safe assumption.</p></div>
+        <div class="card"><h3><code>AT_CONSUMPTION</code></h3><p>Valid at a declared moment inside the operation, for example 5 minutes in.</p></div>
+        <div class="card"><h3><code>REPEATED_ACCESS</code></h3><p>Valid at every modelled access, for example every 10 minutes while polling.</p></div>
+      </div>
+      <p class="muted" style="margin-top:14px">Dependencies are not blindly reduced to a minimum: a signed URL can be <code>BOUNDED_BY</code> its signing credential, need it only <code>REQUIRED_AT_ISSUE</code>, or list it as <code>INFORMATIONAL</code>.</p>
+    </div>
+  </section>
+
+  <section id="verdicts">
+    <div class="wrap">
+      <h2>Three honest verdicts</h2>
+      <div class="verdicts">
+        <div class="verdict v-ok"><strong>VALID</strong><p>Every declared constraint holds under the model's assumptions. It does not prove the request is authorised or that the resource exists.</p></div>
+        <div class="verdict v-bad"><strong>VIOLATION</strong><p>A modelled constraint is broken. The finding names the resource, the operation, the dependency path and the lifetime deficit.</p></div>
+        <div class="verdict v-unk"><strong>UNKNOWN</strong><p>Not enough information, such as an unbounded duration or a missing expiry. Missing information is never treated as safe.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="quick-start">
+    <div class="wrap">
+      <h2>Quick start (from source)</h2>
+      <p class="muted">Today only the core library exists. It is not published to npm yet, so you build it from the repository.</p>
+      <div class="qs">
+        <div class="qs-step">
+          <h3>1. Build and test</h3>
+<pre><code>git clone https://github.com/sribalaji205/expirygraph.git
+cd expirygraph
+bun install
+bun run verify     # typecheck, lint, tests, license check
+bun run build      # builds packages/core/dist</code></pre>
+        </div>
+        <div class="qs-step">
+          <h3>2. Validate the example above</h3>
+<pre><code>import { fixedClock, validateWorkflow } from "@expirygraph/core";
+
+const report = validateWorkflow(
+  {
+    version: 1,
+    resources: [
+      { id: "signing-credential", type: "aws-sts", ttl: "30m" },
+      { id: "input-video", type: "s3-presigned-url", ttl: "60m",
+        dependencies: ["signing-credential"] },
+    ],
+    workflow: {
+      id: "video-processing",
+      operations: [
+        { id: "queue-wait", maxDuration: "25m" },
+        { id: "preprocess", dependsOn: ["queue-wait"], maxDuration: "15m" },
+        { id: "download", dependsOn: ["preprocess"], maxDuration: "10m",
+          requiredResources: [{ id: "input-video", semantics: "START_ONLY" }] },
+      ],
+    },
+  },
+  { clock: fixedClock(Date.parse("2026-01-01T00:00:00Z")) },
+);</code></pre>
+        </div>
+        <div class="qs-step">
+          <h3>3. Read the finding</h3>
+          <p class="muted">Trimmed output from a real run of <code>scripts/smoke-dist.mjs</code> against the built package:</p>
+<pre><code>{
+  "verdict": "VIOLATION",
+  "findings": [
+    {
+      "ruleId": "EG003",
+      "code": "DEPENDENCY_EXPIRES_EARLIER",
+      "resourceId": "input-video",
+      "operationId": "download",
+      "dependencyPath": ["input-video", "signing-credential"],
+      "evidence": {
+        "requiredAt": "2026-01-01T00:40:00.000Z",
+        "effectiveExpiresAt": "2026-01-01T00:30:00.000Z",
+        "availableLifetimeMs": 1800000,
+        "requiredLifetimeMs": 2400000,
+        "deficitMs": 600000
+      },
+      "remediation": { "action": "EXTEND_DEPENDENCY_LIFETIME" }
+    }
+  ]
+}</code></pre>
+          <p class="muted" style="margin-top:10px">Raise the credential's <code>ttl</code> to <code>90m</code> and the verdict becomes <code>VALID</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>Validation rules</h2>
+      <div class="table-wrap">
+        <table class="rules">
+          <thead><tr><th>Rule</th><th>Code</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>EG001</td><td><code>RESOURCE_EXPIRED</code></td><td>Already expired when checked.</td></tr>
+            <tr><td>EG002</td><td><code>INSUFFICIENT_LIFETIME</code></td><td>Expires before it is needed.</td></tr>
+            <tr><td>EG003</td><td><code>DEPENDENCY_EXPIRES_EARLIER</code></td><td>Its own lifetime is enough; a resource it depends on is not.</td></tr>
+            <tr><td>EG004</td><td><code>QUEUE_DELAY_EXCEEDS_LIFETIME</code></td><td>Would hold without the queue delay.</td></tr>
+            <tr><td>EG005</td><td><code>RETRY_WINDOW_EXCEEDS_LIFETIME</code></td><td>The first attempt is fine; a retry is not.</td></tr>
+            <tr><td>EG006</td><td><code>MISSING_RESOURCE_DEPENDENCY</code></td><td>Refers to something that was never declared.</td></tr>
+            <tr><td>EG007</td><td><code>CIRCULAR_DEPENDENCY</code></td><td>A cycle among resources or operations.</td></tr>
+            <tr><td>EG008</td><td><code>UNKNOWN_EXECUTION_DURATION</code></td><td>The moment it is needed has no upper bound.</td></tr>
+            <tr><td>EG009</td><td><code>STALE_CHECKPOINT_RESOURCE</code></td><td>Stale when a checkpoint is resumed.</td></tr>
+            <tr><td>EG010</td><td><code>INVALID_RESOURCE_CONTRACT</code></td><td>The resource description contradicts itself.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="wrap">
+      <h2>Roadmap</h2>
+      <ol class="roadmap">
+        <li class="now"><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">in progress</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
+        <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag planned">planned</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
+        <li><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag planned">planned</span></h3><p>Live validation and resource adapters.</p></div></li>
+        <li><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag planned">planned</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
+        <li><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag planned">planned</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
+        <li class="stable"><span class="ver">v1.0</span><div><h3>Stable open-source release <span class="tag planned">planned</span></h3><p>Validated integrations and documented public APIs.</p></div></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ExpiryGraph · open source under Apache-2.0</span>
+    <span><a href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture notes</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/LICENSE">Apache-2.0 license</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const svg = document.getElementById("scenario");
+  const without = document.getElementById("view-without");
+  const withView = document.getElementById("view-with");
+  const bWithout = document.getElementById("btn-without");
+  const bWith = document.getElementById("btn-with");
+  const caption = document.getElementById("caption");
+  const captions = {
+    without: "Without lifetime checks the job is started and the play head runs: at minute 40 the download needs a URL that died at minute 30.",
+    with: "With ExpiryGraph the plan is checked before anything runs: the URL is bounded by its 30-minute credential, so the download at minute 40 is 10 minutes short."
+  };
+  function show(mode) {
+    const isWith = mode === "with";
+    without.toggleAttribute("hidden", isWith);
+    withView.toggleAttribute("hidden", !isWith);
+    bWithout.setAttribute("aria-pressed", String(!isWith));
+    bWith.setAttribute("aria-pressed", String(isWith));
+    caption.textContent = captions[mode];
+    // restart the animations for the chosen view
+    svg.classList.remove("anim", "anim-with");
+    void svg.getBoundingClientRect();
+    svg.classList.add(isWith ? "anim-with" : "anim");
+  }
+  bWithout.addEventListener("click", () => show("without"));
+  bWith.addEventListener("click", () => show("with"));
+  show("without");
+
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("theme");
+  themeBtn.addEventListener("click", () => {
+    const current = root.getAttribute("data-theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("eg-theme", next); } catch {}
+  });
+})();
+</script>
+</body>
+</html>

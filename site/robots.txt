@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sribalaji205.github.io/expirygraph/sitemap.xml
