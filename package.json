@@ -1,0 +1,31 @@
+{
+  "name": "expirygraph-monorepo",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit",
+    "build": "tsc -p packages/core/tsconfig.build.json",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "licenses": "node scripts/check-licenses.mjs",
+    "verify": "bun run typecheck && bun run lint && bun run test && bun run licenses",
+    "smoke": "node scripts/smoke-dist.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "5.0.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

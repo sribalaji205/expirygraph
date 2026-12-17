@@ -1,0 +1,35 @@
+{
+  "name": "@expirygraph/core",
+  "version": "0.1.0",
+  "description": "Deterministic temporal validation engine: detects operations that may need a resource after it expires.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "expiry",
+    "ttl",
+    "temporal",
+    "validation",
+    "workflow",
+    "reliability"
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
