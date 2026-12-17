@@ -1,0 +1,243 @@
+# ExpiryGraph
+
+> Detect expired resources, incompatible lifetimes, and unsafe execution windows
+> across distributed systems and AI agent workflows — before they fail.
+
+**Website:** [sribalaji205.github.io/expirygraph](https://sribalaji205.github.io/expirygraph/) (deployed from `site/` once GitHub Pages is enabled for the repository)
+
+ExpiryGraph is an open-source temporal reliability engine. Given what you know
+about each resource's lifetime (signed URLs, temporary credentials, tokens,
+cache entries, temporary files) and each operation's timing (queues, retries,
+approvals, checkpoints), it tells you deterministically whether any operation
+may need a resource **after that resource has expired**.
+
+It runs locally, needs no LLM, API key, cloud account or database, and makes no
+network requests.
+
+> **Status: v0.1 (Phase 1): the core engine.** The CLI, runtime SDK, adapters
+> and MCP server are planned (see [Roadmap](#roadmap)) and do not exist yet.
+> Nothing is published to npm yet.
+
+---
+
+## The problem
+
+Expiry bugs are timing bugs, so they rarely show up in tests:
+
+- A presigned S3 URL is created when a job is enqueued, and the job waits in
+  the queue longer than the URL lives.
+- A presigned URL is valid for 7 days, but it was signed with STS credentials
+  that expire in 1 hour, so it dies after 1 hour.
+- An AI agent resumes from a checkpoint the next morning, holding a document
+  link that expired overnight.
+- A human approval step takes two days; the report link it needs lives one day.
+- Retry #3 happens after the token that retry #1 used has expired.
+- A nightly job runs at 02:00 with credentials minted at 23:00 with a 1-hour TTL.
+- A step has no timeout, so nobody can say whether a later step still has a
+  valid token.
+
+ExpiryGraph models these explicitly and reports each one with evidence.
+
+## What makes ExpiryGraph different
+
+ExpiryGraph is not the first tool to reason about expiry; token libraries,
+credential managers and workflow engines all handle parts of it. Its specific
+technical choices are:
+
+- **Dependency-aware effective expiry with typed relations.** A signed URL
+  `BOUNDED_BY` its signing credentials dies when they do; an access token whose
+  refresh token was only `REQUIRED_AT_ISSUE` does not. ExpiryGraph never
+  applies a blind `min()` to every dependency.
+- **Consumption semantics.** `START_ONLY`, `ENTIRE_EXECUTION`, `AT_CONSUMPTION`
+  and `REPEATED_ACCESS` decide *which instant* must be covered, so an open
+  download stream is not flagged just because its URL expires mid-transfer.
+- **Three verdicts.** `VALID`, `VIOLATION`, `UNKNOWN`. Missing information
+  (no expiry, no timeout, an undeclared dependency) is `UNKNOWN`, never "safe".
+- **Interval timing over the workflow graph.** Queue delays, bounded retries,
+  parallel joins, conditional branches, checkpoint resume delays, safety
+  buffers and clock skew, in one O(V + E) pass with cycle detection.
+- **Explainable, de-duplicated findings.** Each finding has the dependency
+  path, the instants, the available and required lifetime, the deficit, the
+  assumptions used and a remediation. When several rules describe the same
+  failure, only the most specific root cause is reported.
+- **Deterministic and local.** Injected clock, no timers, no I/O in the core.
+
+## Quick start (from source)
+
+Requirements: [Bun](https://bun.sh) 1.4 or newer and Node.js 20 or newer.
+
+```sh
+git clone <this repository> expirygraph
+cd expirygraph
+bun install
+bun run verify     # typecheck, lint, tests, license check
+bun run build      # builds packages/core/dist
+```
+
+```ts
+import { fixedClock, validateWorkflow } from "@expirygraph/core";
+
+const report = validateWorkflow(
+  {
+    version: 1,
+    resources: [
+      { id: "signing-credential", type: "aws-sts", ttl: "30m" },
+      { id: "input-video", type: "s3-presigned-url", ttl: "60m", dependencies: ["signing-credential"] },
+    ],
+    workflow: {
+      id: "video-processing",
+      operations: [
+        { id: "queue-wait", maxDuration: "25m" },
+        { id: "preprocess", dependsOn: ["queue-wait"], maxDuration: "15m" },
+        {
+          id: "download",
+          dependsOn: ["preprocess"],
+          maxDuration: "10m",
+          requiredResources: [{ id: "input-video", semantics: "START_ONLY" }],
+        },
+      ],
+    },
+  },
+  { clock: fixedClock(Date.parse("2026-01-01T00:00:00Z")) },
+);
+```
+
+Output, captured from `node scripts/smoke-dist.mjs` (which runs this exact
+example against the built package):
+
+```json
+{
+  "verdict": "VIOLATION",
+  "summary": { "violations": 1, "unknowns": 0, "notes": 0, "requirementsChecked": 1 },
+  "findings": [
+    {
+      "ruleId": "EG003",
+      "code": "DEPENDENCY_EXPIRES_EARLIER",
+      "severity": "error",
+      "verdict": "VIOLATION",
+      "resourceId": "input-video",
+      "operationId": "download",
+      "message": "Operation \"download\" needs \"input-video\" at +40m (START_ONLY: when its latest attempt starts), but \"input-video\" is valid only until +30m, because it is bounded by \"signing-credential\" (path input-video → signing-credential); its own expiry at +1h would have been enough. Lifetime deficit: 10m.",
+      "dependencyPath": ["input-video", "signing-credential"],
+      "evidence": {
+        "requiredAt": "2026-01-01T00:40:00.000Z",
+        "effectiveExpiresAt": "2026-01-01T00:30:00.000Z",
+        "ownExpiresAt": "2026-01-01T01:00:00.000Z",
+        "availableLifetimeMs": 1800000,
+        "requiredLifetimeMs": 2400000,
+        "deficitMs": 600000,
+        "operationPath": ["queue-wait", "preprocess", "download"],
+        "suppressedRules": ["EG002"]
+      },
+      "remediation": { "action": "EXTEND_DEPENDENCY_LIFETIME", "description": "Extend the lifetime of \"signing-credential\" (or sign \"input-video\" with longer-lived credentials), or refresh \"signing-credential\" and reissue \"input-video\" before \"download\"." }
+    }
+  ]
+}
+```
+
+(Some evidence fields and the assumption list are trimmed here for length.)
+Raise the credential TTL to `90m` and the verdict becomes `VALID`.
+
+## Core API (v0.1)
+
+| Function / class | Purpose |
+|---|---|
+| `validateWorkflow(input, { clock, limits, rules, extraRules })` | Validate resources + workflow. Throws `InputValidationError` / `LimitExceededError` on bad input; everything else is a finding. |
+| `validateOperation(operation, resources, options)` | Validate a single operation. |
+| `validateCheckpoint(checkpoint, { resumeAt })` | Check captured resources (and remaining steps) at resume time. |
+| `ResourceRegistry` | In-memory lifetime metadata: `register`, `update`, `remove`, `list`, `remainingLifetime`, `validateWorkflow`. Cached effective expiries, no timers. |
+| `parseDuration`, `parseTimestamp`, `fixedClock`, `ManualClock`, `systemClock` | Time utilities. |
+| `Rule`, `BUILTIN_RULES`, `RULE_CATALOG`, `findRule` | Pluggable rules and their metadata. |
+| `sanitizeMetadata`, `redactText`, `looksSecret` | Secret-safe metadata handling. |
+
+## Resource expiration semantics
+
+| Concept | Values |
+|---|---|
+| Own expiry (`expiration`) | `ABSOLUTE` (`expiresAt`), `TTL` (`createdAt + ttl`), `NEVER`, `UNKNOWN` |
+| Dependency relation | `BOUNDED_BY` (default, strict), `REQUIRED_AT_ISSUE`, `INFORMATIONAL` |
+| Consumption semantics | `START_ONLY`, `ENTIRE_EXECUTION` (default when omitted, conservative), `AT_CONSUMPTION` (`consumptionAt`), `REPEATED_ACCESS` (`accessOffsets` / `accessInterval`) |
+| Boundary rule | A resource is valid at `t` iff `t < expiresAt`. Needed exactly at expiry is a violation. |
+| Margins | `options.clockSkewTolerance`, `options.defaultSafetyBuffer`, per-operation `safetyBuffer` |
+
+Durations accept `"250ms"`, `"30m"`, `"1h30m"`, `"2d"`, ISO-8601 `"PT30M"`, or
+milliseconds. Timestamps accept ISO-8601 with `Z` or an offset, or epoch ms.
+Start and creation times can be offsets from the workflow start (`"2h"`).
+
+Full model: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Validation rules
+
+| Rule | Code | Meaning |
+|---|---|---|
+| EG001 | `RESOURCE_EXPIRED` | Already expired at evaluation. |
+| EG002 | `INSUFFICIENT_LIFETIME` | Expires before it is needed (or expiry unknown → `UNKNOWN`). |
+| EG003 | `DEPENDENCY_EXPIRES_EARLIER` | Own lifetime is enough; a bounding dependency is not. |
+| EG004 | `QUEUE_DELAY_EXCEEDS_LIFETIME` | Would hold without the queue delay. |
+| EG005 | `RETRY_WINDOW_EXCEEDS_LIFETIME` | First attempt fine; a retry is not. |
+| EG006 | `MISSING_RESOURCE_DEPENDENCY` | Reference to something undeclared (`UNKNOWN`). |
+| EG007 | `CIRCULAR_DEPENDENCY` | Cycle in resources or operations. |
+| EG008 | `UNKNOWN_EXECUTION_DURATION` | Needed instant is unbounded (`UNKNOWN`). |
+| EG009 | `STALE_CHECKPOINT_RESOURCE` | Stale after a checkpoint resume. |
+| EG010 | `INVALID_RESOURCE_CONTRACT` | Inconsistent contract. |
+
+## Architecture
+
+```
+                ┌─────────────── planned ───────────────┐
+  CLI (v0.2)    SDK + adapters (v0.3)    MCP server (v0.4)    analyzer (v0.5)
+       │                │                      │                   │
+       └────────────────┴──────────┬───────────┴───────────────────┘
+                                   ▼
+                       @expirygraph/core (v0.1)
+   zod schemas → limits → structural checks → effective expiry → timeline
+                → requirement checks → rules → de-duplicated findings
+                  (no I/O, no timers, injected clock, depends on zod only)
+```
+
+## Security considerations
+
+- ExpiryGraph needs lifetimes, never secrets. Metadata is sanitized: sensitive
+  keys are dropped, and values that look like JWTs, AWS keys or signed URLs are
+  redacted.
+- All input is validated with strict schemas; unknown fields are rejected.
+- Ids are pattern-restricted; reserved keys (`__proto__`, `constructor`,
+  `prototype`) are refused; lookups use `Map`.
+- Size, fan-out, depth and retry limits are enforced before traversal; all
+  graph algorithms are iterative.
+- `VALID` is a statement about time only. It does not prove authentication,
+  authorization, existence of a resource, or downstream success.
+
+See [SECURITY.md](SECURITY.md) and the threat model in
+[ARCHITECTURE.md](ARCHITECTURE.md#6-threat-model-sketch).
+
+## Known limitations
+
+- Verdicts are only as good as the declared bounds.
+- Retry timing is worst case; conditional branches use interval bounds, which
+  can be pessimistic.
+- Sliding TTLs (reset on access) and refresh-on-use are not modelled yet.
+- Only modelled access instants are checked.
+
+## Roadmap
+
+| Version | Milestone | Status |
+|---|---|---|
+| v0.1 | **Temporal validation engine**: resource dependency graphs and deterministic constraints | Done |
+| v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Planned |
+| v0.3 | **Runtime SDK**: live validation and resource adapters | Planned |
+| v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Planned |
+| v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Planned |
+| v1.0 | **Stable open-source release**: validated integrations and documented public APIs | Planned |
+
+Details: [docs/implementation-plan.md](docs/implementation-plan.md) ·
+[docs/roadmap.md](docs/roadmap.md) · [docs/acceptance-tests.md](docs/acceptance-tests.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Dependencies must use permissive
+licenses (MIT, Apache-2.0, BSD, ISC); `bun run licenses` enforces this.
+
+## License
+
+[Apache-2.0](LICENSE)
