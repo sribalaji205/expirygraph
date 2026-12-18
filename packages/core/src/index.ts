@@ -1,3 +1,12 @@
+export {
+  type AdapterContext,
+  type AdapterResult,
+  type AdapterSuccess,
+  type AdapterUnknown,
+  adapterSuccess,
+  adapterUnknown,
+  type ResourceAdapter,
+} from "./adapters.js";
 export { type CheckpointStateInput, CheckpointStateInputSchema, validateCheckpoint } from "./engine/checkpoint.js";
 export { computeEffectiveExpiries, type EffectiveExpiry, ownExpiry } from "./engine/effective-expiry.js";
 export { type RequirementCheck, type RequirementStatus, requiredOffset } from "./engine/requirements.js";
