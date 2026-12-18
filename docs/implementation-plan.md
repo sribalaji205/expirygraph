@@ -11,7 +11,7 @@ correctness problem.
 | 2 | CLI (`init`, `check`, `graph --format mermaid`, `explain`, `simulate`, `mcp`), YAML/JSON config, structured reports, exit codes 0/1/2/3, example workflows | v0.2 Developer CLI | **Done, not released** (see "Phase 2 result" below) |
 | 3 | Runtime SDK (registry lifecycle, events, cached verdicts, bounded refresh callbacks), generic / AWS / JWT / Redis metadata adapters, checkpoint validation API | v0.3 Runtime SDK | **Done, not released** (see "Phase 3 result" below) |
 | 4 | MCP server (stdio), agent examples A–D, local integration tests | v0.4 AI agent MCP server | **Done, not released** (see "Phase 4 result" below) |
-| 5 | TypeScript pattern analyzer, GitHub Actions integration, benchmarks (100 / 1 000 / 10 000 resources), VitePress docs | v0.5 Automatic discovery | Not started |
+| 5 | TypeScript pattern analyzer, GitHub Actions integration, benchmarks (100 / 1 000 / 10 000 resources), Changesets; VitePress deferred | v0.5 Automatic discovery | **Done, not released** (see "Phase 5 result" below) |
 | — | Validated integrations, documented public APIs, stability guarantees | v1.0 Stable open-source release | Not started |
 
 ## Phase 1 detail
@@ -85,8 +85,8 @@ may change before v1.0.
 - Sliding expiry and refresh-on-use are not modelled.
 - Effective-expiry caching exists only in `ResourceRegistry`; time-boundary
   invalidation for cached verdicts is a Phase 3 (SDK) item.
-- Changesets, GitHub Actions and VitePress are not set up yet (Phase 5 per the
-  plan; CI can run `bun run verify` as-is).
+- Changesets, GitHub Actions and VitePress were not set up in Phase 1 (CI and
+  Changesets were added in Phase 5; VitePress is deferred, see Phase 5).
 
 ## Project website (17 Dec 2026)
 
@@ -288,3 +288,115 @@ the output).
 - Tool outputs have no declared `outputSchema` yet; the structure is documented
   in mcp.md and covered by tests.
 
+## Phase 5 result (18 Dec 2026)
+
+New: `@expirygraph/analyzer-typescript` and the CLI's `expirygraph analyze`
+command (lazy import, optional peer dependency), analyzer fixtures and
+`scripts/smoke-analyze.mjs`, `benchmarks/` (seeded generator, runner, results),
+`.github/workflows/ci.yml`, and Changesets configuration. References:
+[analyzer.md](analyzer.md), [../benchmarks/RESULTS.md](../benchmarks/RESULTS.md).
+
+All checks ran on a Linux x86-64 machine in a throwaway
+`node:24.22.3-bookworm-slim` container with `--network none` (network only for
+`bun@1.4.5 install`):
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `bun run typecheck` (every package and both examples, TS 7.0.2) | 0 errors |
+| Lint and format | `biome check .` | 145 files, no errors |
+| Tests | `vitest run` | 19 files, 328 passed (core 128, CLI 64, SDK 40, AWS 15, JWT 13, Redis 5, MCP server 34, analyzer 27, license checker 2), 0 failed |
+| Coverage | `vitest run --coverage` | 92.71% statements, 83.94% branches, 95.49% functions, 94.35% lines |
+| Licenses | `node scripts/check-licenses.mjs` | 184 packages, passed (MIT 161, ISC 10, BSD-3 3, BSD-2 1, Apache-2.0 5, MIT OR Apache-2.0 2); only the existing `lightningcss` test-tool exception |
+| Build | `bun run build` (analyzer before CLI) | OK |
+| Smoke | `smoke-dist`, `smoke-cli` (9/9), `smoke-sdk` (5/5), `smoke-mcp` (17/17), `smoke-analyze` (8/8) under plain Node | all pass |
+| Lockfile | `bun install --frozen-lockfile` | no changes |
+| Benchmarks | `node benchmarks/run.mjs --json` (2 CPUs, 2 GiB) | see [RESULTS.md](../benchmarks/RESULTS.md) |
+
+Benchmark medians (core `validateWorkflow`): 1.74 ms for 100 resources,
+32.44 ms for 1 000, 1 317.26 ms for 10 000; cached SDK re-checks 0.12 ms,
+1.00 ms and 13.76 ms. The host is shared; an earlier run measured up to about
+1.8× slower.
+
+### Decisions made in Phase 5
+
+- **Parser: TypeScript compiler API from `typescript@6.0.3`, not ts-morph.**
+  The repository builds with TypeScript 7.0.2, whose npm package exposes only
+  an unstable JavaScript API. The analyzer needs only the syntax tree, so it
+  depends on the last JavaScript-based TypeScript (Apache-2.0, no
+  dependencies) and calls `ts.createSourceFile`. ts-morph bundles its own
+  TypeScript copy plus five dependencies for type checking and project loading
+  that a syntactic matcher does not use.
+- **Matched by import, one file at a time.** Calls count only when the callee
+  is imported from the named library (or, for Redis and BullMQ, the file
+  imports it). Constants resolve only when declared once in the same file. No
+  type information, no cross-file flow.
+- **Certainty.** `explicit` for literals in the call; `inferred` for resolved
+  constants and documented library defaults (the 900 s presigned-URL default).
+  Runtime values are `UNKNOWN` limitations with a reason, never a value.
+- **Output is a partial configuration.** The analyzer does not know execution
+  order, so it emits resource contracts (core schema-valid, `provenance:
+  inferred`) and operation hints, not a workflow. A Redis key written with
+  several TTLs is modelled with the shortest.
+- **`analyze` exits 0 when it ran.** Analysis is not validation; the verdict
+  comes from `check` once a workflow is added.
+- **CI** runs install with a frozen lockfile, typecheck, lint, tests, the
+  license check, the build and every smoke script on push and pull request to
+  `main`, with `contents: read` and cancel-in-progress for pull requests.
+  Actions pinned to current majors (checked against GitHub releases on
+  18 Dec 2026): `actions/checkout@v7`, `oven-sh/setup-bun@v2` (Bun 1.4.5),
+  `actions/setup-node@v7` (Node 24).
+- **Changesets** (`@changesets/cli` 3.2.0, MIT) with `access: public` and
+  private workspaces not versioned. No changeset is added: every package is at
+  its first, unpublished version 0.1.0. No publish workflow; publishing needs
+  the maintainer's approval.
+- **VitePress deferred.** The landing page in `site/` is the project website
+  and the Markdown docs render on GitHub. A VitePress site would add a
+  build toolchain and dependencies for content that is already readable; it
+  can be added before v1.0 if the docs outgrow GitHub rendering.
+
+### Found and fixed in Phase 5
+
+- **License checker missed non-hoisted package versions.** It walked Bun's
+  hoisted view (`node_modules/.bun/node_modules`), which links one version per
+  name, so a second version of a package was never checked (for example
+  `typescript@6.0.3` next to 7.0.2, and `content-type@2.1.0`, already
+  installed through the MCP SDK). It now walks every
+  `.bun/<name>@<version>` entry as well. `tests/check-licenses.test.ts` (a
+  store with an MIT and a GPL version of one package) failed before the fix and
+  passes after; the fixed checker sees a strict superset of the old 148
+  packages. Both newly seen packages have permissive licenses.
+
+### Known limitations (Phase 5)
+
+- The analyzer recognises only the patterns in [analyzer.md](analyzer.md),
+  within a single file and without type information.
+- **Superlinear validation with many findings.** `refreshOr` in
+  `packages/core/src/rules/builtin.ts` finds each finding's resource with a
+  linear search, `O(findings × resources)`: about 62 % of a 10 000-resource
+  run in a CPU profile. Indexing resources by id would remove it; core was not
+  changed in this phase.
+- Benchmarks ran on a shared machine; absolute numbers vary between runs.
+- The CI workflow has not run on GitHub yet (it runs on the next push).
+- `changeset status` needs git and was not run in the network-less test
+  container; the configuration was checked with `changeset version`, which
+  read it and found no pending changesets.
+
+## Initial release acceptance criteria (spec §22)
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| A user can install and run the CLI locally | Met from source; not on npm | `bun install`, `bun run build`, `node packages/cli/dist/bin.js …`; `smoke-cli` runs the built CLI on 8 example files (exit codes 0/1) plus an early-closed pipe |
+| The engine detects dependency-based expiration | Met | A1/A3 in `packages/core/test/scenarios.test.ts` (EG003, deficit 10m; `REQUIRED_AT_ISSUE` valid); `smoke-dist` on the built package |
+| Sequential and parallel workflow cases work | Met | A1, A4–A6 (sequential), A14 (join waits for the slower branch), A15 (conditional) in `scenarios.test.ts` |
+| Missing information produces UNKNOWN | Met | A7–A9 (EG008, EG002 unknown, EG006); CLI exit 3 tests in `packages/cli/test/cli.test.ts`; analyzer `UNKNOWN` limitations |
+| Resource semantics affect validation correctly | Met | A11 (four semantics on one resource), A12 (exact boundary) |
+| SDK integration works in a sample application | Met | `examples/sdk-worker` (VIOLATION EG003 → authorized refresh → VALID), `smoke-sdk` 5/5 |
+| MCP tools can be invoked by a local client | Met | `smoke-mcp` 17/17 (raw JSON-RPC over stdio), agent example A with the official MCP client, session isolation tests in `packages/mcp-server/test` |
+| Checkpoint validation detects stale resources | Met | A16 and A17 (EG009) in `packages/core/test`; `examples/checkpoint-resume`; agent example B |
+| No real secrets are stored or logged | Met (tested) | A21 in `packages/core/test/security.test.ts`; SDK redaction tests; MCP `SECRET_REFUSED` tests and smoke; analyzer safety tests; all fixtures synthetic |
+| All acceptance scenarios pass | Met | A1–A25 in [acceptance-tests.md](acceptance-tests.md) map to tests in core (A1–A21), CLI (A22), SDK (A23) and MCP server/agents (A24, A25); full suite 328/328 |
+| The repository includes usable documentation | Met | README, ARCHITECTURE, docs/ (cli, sdk, adapters, mcp, analyzer), examples with real output, benchmarks/RESULTS.md, CONTRIBUTING, SECURITY |
+
+What remains for v1.0: publishing to npm (needs the maintainer's approval),
+the first CI run on GitHub, the remediation-lookup performance fix, and the
+documentation site decision.

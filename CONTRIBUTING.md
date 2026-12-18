@@ -10,8 +10,11 @@ bun install
 bun run verify   # typecheck + lint + tests + license check
 ```
 
-`bun run build` produces `packages/core/dist`; `node scripts/smoke-dist.mjs`
-checks the built package with plain Node.
+`bun run build` builds every package into its `dist`; `bun run smoke` runs the
+built packages, CLI, SDK example, MCP server and analyzer under plain Node.
+CI (`.github/workflows/ci.yml`) runs the same steps on every push and pull
+request to `main`: frozen-lockfile install, typecheck, lint, tests, license
+check, build and smoke tests.
 
 ## Ground rules
 
@@ -32,8 +35,9 @@ checks the built package with plain Node.
   `lightningcss` (MPL-2.0), which Vitest needs through Vite at test time; it is
   never shipped, and the check fails if it ever becomes a runtime dependency.
   New exceptions need a written reason in `scripts/check-licenses.mjs`.
-- **Public API changes** need a changeset (once Changesets is set up) and doc
-  updates in the same pull request.
+- **Public API changes** need a changeset (`bun run changeset`) and doc
+  updates in the same pull request. Publishing to npm is a manual step for the
+  maintainer; there is no publish workflow.
 
 ## Adding a rule
 

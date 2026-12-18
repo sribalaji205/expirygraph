@@ -3,7 +3,9 @@
 > Detect expired resources, incompatible lifetimes, and unsafe execution windows
 > across distributed systems and AI agent workflows — before they fail.
 
-**Website:** [sribalaji205.github.io/expirygraph](https://sribalaji205.github.io/expirygraph/) (deployed from `site/` once GitHub Pages is enabled for the repository)
+[![CI](https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml/badge.svg)](https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml)
+
+**Website:** [sribalaji205.github.io/expirygraph](https://sribalaji205.github.io/expirygraph/)
 
 ExpiryGraph is an open-source temporal reliability engine. Given what you know
 about each resource's lifetime (signed URLs, temporary credentials, tokens,
@@ -14,9 +16,9 @@ may need a resource **after that resource has expired**.
 It runs locally, needs no LLM, API key, cloud account or database, and makes no
 network requests.
 
-> **Status: core engine, CLI, runtime SDK, adapters and MCP server, built from
-> source (v0.1–v0.4).** The TypeScript analyzer is planned (see
-> [Roadmap](#roadmap)). Nothing is published to npm yet.
+> **Status: core engine, CLI, runtime SDK, adapters, MCP server and TypeScript
+> source analyzer, built from source (v0.1–v0.5).** Nothing is published to npm
+> yet; v1.0 is planned (see [Roadmap](#roadmap)).
 
 ---
 
@@ -182,6 +184,7 @@ Raise the credential TTL to `90m` and the verdict becomes `VALID`.
 | `expirygraph explain [rule]` | Describe a rule (`EG003` or `DEPENDENCY_EXPIRES_EARLIER`), or list all. |
 | `expirygraph simulate <file>` | Timeline: operation windows, resource expiries, where each requirement lands. |
 | `expirygraph mcp` | Serve the MCP tools over stdio (needs `@expirygraph/mcp-server`; see below). |
+| `expirygraph analyze <paths...> [--format text\|json\|yaml] [--out file]` | Extract lifetimes from TypeScript/JavaScript sources (needs `@expirygraph/analyzer-typescript`; see below). |
 
 Exit codes: **0** passed · **1** confirmed violations · **2** invalid input or
 error · **3** inconclusive (`UNKNOWN`). `UNKNOWN` fails by default because
@@ -267,6 +270,47 @@ stable codes (`INVALID_INPUT`, `SECRET_REFUSED`, `LIMIT_EXCEEDED`, `NOT_FOUND`,
 Reference, Claude Code setup and limits: [docs/mcp.md](docs/mcp.md). Agent
 scenarios A–D (A over MCP stdio): [examples/agents](examples/agents).
 
+## Source analyzer (v0.5)
+
+`expirygraph analyze` reads TypeScript and JavaScript files without running
+them and extracts the lifetimes the source states: S3 presigned URL
+`expiresIn`, JWT expiry (jsonwebtoken, jose), Redis TTLs, BullMQ and SQS queue
+delays, Temporal and Step Functions timeouts.
+
+```sh
+node packages/cli/dist/bin.js analyze src/ --format yaml
+```
+
+Each fact has `file:line:column` and a certainty: `explicit` for a literal in
+the call, `inferred` for a same-file constant or a documented library default.
+Values only known at runtime are listed as `UNKNOWN` limitations, never
+guessed. The output includes resource contracts that the core schema accepts,
+and links resources passed into queued jobs (a URL that lives 10 minutes handed
+to a job delayed 30 minutes).
+
+It is a pattern matcher for a short list of call shapes, one file at a time,
+without type information; it does not claim to understand the whole program.
+The analyzer is an optional package loaded only by `analyze`, so the other
+commands never load TypeScript. Patterns and limits:
+[docs/analyzer.md](docs/analyzer.md).
+
+## Benchmarks
+
+Seeded models, core `validateWorkflow` and the SDK (median of 30 / 20 / 10
+runs, milliseconds):
+
+| Resources | Operations | Core validate | SDK uncached | SDK cached |
+|---:|---:|---:|---:|---:|
+| 100 | 20 | 1.74 | 1.50 | 0.12 |
+| 1 000 | 200 | 32.44 | 27.32 | 1.00 |
+| 10 000 | 2 000 | 1 317.26 | 861.49 | 13.76 |
+
+Measured on an AMD Ryzen 5 7520U, Linux x64, Node.js v24.22.3, in a container
+limited to 2 CPUs and 2 GiB, on a host running other workloads (runs vary by up
+to about 1.8×). Growth from 1 000 to 10 000 is superlinear because of a known
+`O(findings × resources)` lookup in the rules' remediation step. Method, p95,
+environment and profile: [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+
 ## Core API (v0.1)
 
 | Function / class | Purpose |
@@ -314,13 +358,14 @@ Full model: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Architecture
 
 ```
-  built (from source)                                       planned
-  CLI (v0.2)        MCP server (v0.4)                       analyzer (v0.5)
-      │                    │ uses
-      │                    ▼
-      │           SDK + adapters (v0.3)
-      │                    │                                      │
-      └────────────────────┼──────────────────────────────────────┘
+  built (from source)
+  CLI (v0.2) ── analyze (lazy) ──► TypeScript analyzer (v0.5) ──┐
+      │  └──── mcp (lazy) ──► MCP server (v0.4)                 │
+      │                          │ uses                         │
+      │                          ▼                              │
+      │                 SDK + adapters (v0.3)                   │
+      │                          │                              │
+      └──────────────────────────┼──────────────────────────────┘
                            ▼
                @expirygraph/core (v0.1)
    zod schemas → limits → structural checks → effective expiry → timeline
@@ -354,6 +399,11 @@ See [SECURITY.md](SECURITY.md) and the threat model in
 - The SDK does not cache checkpoint validations; a cached report keeps the
   numbers from its original evaluation.
 - JWT `nbf` (not-before) is recorded but not modelled.
+- The analyzer recognises only the documented call shapes, one file at a time;
+  values from other files or computed at runtime are `UNKNOWN`.
+- With thousands of findings, validation time grows faster than linearly (a
+  linear resource lookup per finding in the rules; see
+  [benchmarks/RESULTS.md](benchmarks/RESULTS.md)).
 
 ## Roadmap
 
@@ -363,7 +413,7 @@ See [SECURITY.md](SECURITY.md) and the threat model in
 | v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Built from source, not released |
 | v0.3 | **Runtime SDK**: live validation and resource adapters | Built from source, not released |
 | v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Built from source, not released |
-| v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Planned |
+| v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Built from source, not released |
 | v1.0 | **Stable open-source release**: validated integrations and documented public APIs | Planned |
 
 Details: [docs/implementation-plan.md](docs/implementation-plan.md) ·
@@ -372,7 +422,11 @@ Details: [docs/implementation-plan.md](docs/implementation-plan.md) ·
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Dependencies must use permissive
-licenses (MIT, Apache-2.0, BSD, ISC); `bun run licenses` enforces this.
+licenses (MIT, Apache-2.0, BSD, ISC); `bun run licenses` enforces this. CI
+([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs typecheck, lint,
+tests, the license check, the build and the smoke tests on every push and pull
+request to `main`. Changes to public packages get a changeset
+(`bun run changeset`); publishing is manual.
 
 ## License
 

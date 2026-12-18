@@ -227,8 +227,15 @@ operation edges and `Q` requirements (operation × resource pairs):
   (`maxAttempts` is capped by limits).
 - Requirement checks and rules: `O(Q)` for built-in rules.
 
-Total `O(R + D + O + E + Q)` time and memory. No path enumeration is ever
-performed (conditional paths use interval bounds, §3.4).
+Total `O(R + D + O + E + Q)` time and memory for the engine phases. No path
+enumeration is ever performed (conditional paths use interval bounds, §3.4).
+
+Measured exception: building remediation text looks up each finding's
+resource with a linear search (`refreshOr` in `rules/builtin.ts`), which is
+`O(F × R)` for `F` findings. With 10 000 resources and 3 844 findings this
+step takes most of the run, and validation time grows faster than linearly
+(see [benchmarks/RESULTS.md](benchmarks/RESULTS.md)). Indexing resources by id
+removes it; it is listed as a known limitation.
 
 ---
 
@@ -278,7 +285,7 @@ EG002. Structural findings use keys such as `cycle:<ids>` and `missing:<from>:<t
 | `@expirygraph/sdk` | core | `ExpiryGraph`: runtime registry, typed events, cached verdicts with time boundaries, bounded refresh callbacks, adapter registration, checkpoint validation, generic explicit-expiry adapter. See [docs/sdk.md](docs/sdk.md). | Phase 3 (built) |
 | `@expirygraph/adapter-aws` / `-jwt` / `-redis` | core | Metadata extraction only (presigned URLs and STS credentials; JWT claims, decoded not verified; Redis PTTL through a supplied client). No secrets stored, no network. See [docs/adapters.md](docs/adapters.md). | Phase 3 (built) |
 | `@expirygraph/mcp-server` | sdk, core, `@modelcontextprotocol/sdk`, `zod` | Nine stdio MCP tools over one in-memory `ExpiryGraph` per process; schema-validated inputs, secret refusal, session/graph/request-size limits, stable error codes, stderr-only diagnostics, no refresh tools. The CLI's `mcp` command loads it lazily (optional peer dependency). See [docs/mcp.md](docs/mcp.md). | Phase 4 (built) |
-| `@expirygraph/analyzer-typescript` | core, `ts-morph` | Narrow source-pattern discovery. | Phase 5 |
+| `@expirygraph/analyzer-typescript` | core, `typescript@6.0.3` (parser only) | Narrow source-pattern discovery: presigned URL, JWT, Redis TTL, queue delay and workflow timeout call shapes, one file at a time, without type information. Facts carry `file:line:column` and certainty (`explicit` literal, `inferred` constant or library default); runtime values become `UNKNOWN` limitations. Emits core resource inputs and operation hints. The CLI's `analyze` command loads it lazily (optional peer dependency). See [docs/analyzer.md](docs/analyzer.md). | Phase 5 (built) |
 
 Packages are created only when they have real code.
 

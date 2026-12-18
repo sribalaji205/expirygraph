@@ -23,6 +23,7 @@ Requires Node.js 22.12 or newer (Commander 15's minimum).
 | `expirygraph explain [rule] [--format text\|json]` | Describes a rule by id (`EG003`) or code (`DEPENDENCY_EXPIRES_EARLIER`, case-insensitive). Without an argument, lists all rules. |
 | `expirygraph simulate <file> [--format text\|json] [--now <iso>]` | Shows the modelled timeline: each operation's earliest/latest start and latest end, each resource's own and effective expiry, and where each requirement lands with its margin. For checkpoint files, requirements are not listed (run `check`). |
 | `expirygraph mcp [--now <iso>]` | Serves the MCP tools over stdio for AI agents until the client disconnects (exit 0). The server lives in the optional `@expirygraph/mcp-server` package and is loaded only for this command; without it, prints an install hint and exits 2. See [mcp.md](mcp.md). |
+| `expirygraph analyze <paths...> [--format text\|json\|yaml] [--out <file>] [--force]` | Extracts the lifetimes, queue delays and timeouts that TypeScript/JavaScript sources state (recognised patterns only), with `UNKNOWN` limitations for runtime values and a partial configuration of resource contracts. Paths are files or directories, relative to the current directory. `--out` writes the output to a file (refuses to overwrite without `--force`). Exits 0 when the analysis ran, 2 on errors. The analyzer lives in the optional `@expirygraph/analyzer-typescript` package and is loaded only for this command; without it, prints an install hint and exits 2. See [analyzer.md](analyzer.md). |
 
 Global options: `-v, --version`, `-h, --help`, `--no-color`.
 
@@ -30,9 +31,9 @@ Global options: `-v, --version`, `-h, --help`, `--no-color`.
 
 | Code | Meaning |
 |---|---|
-| 0 | Validation passed (`VALID`), or `UNKNOWN` with `--no-fail-on-unknown`. Also `init`, `graph`, `explain`, `simulate` and help/version on success. |
+| 0 | Validation passed (`VALID`), or `UNKNOWN` with `--no-fail-on-unknown`. Also `init`, `graph`, `explain`, `simulate`, `analyze` and help/version on success. |
 | 1 | At least one confirmed violation (`VIOLATION`). |
-| 2 | Invalid input or execution error: unreadable file, parse error, schema error (with the path to the field), limit exceeded, unknown command or option, unknown rule, `mcp` without the server package. |
+| 2 | Invalid input or execution error: unreadable file, parse error, schema error (with the path to the field), limit exceeded, unknown command or option, unknown rule, `mcp` without the server package, `analyze` without the analyzer package or with an existing `--out` file. |
 | 3 | Inconclusive (`UNKNOWN`): some requirement could not be decided, for example a resource without a declared expiry or an operation without a duration bound. |
 
 `UNKNOWN` fails the run by default (exit 3), because missing information is
