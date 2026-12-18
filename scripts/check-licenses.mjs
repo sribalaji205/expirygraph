@@ -54,7 +54,11 @@ function walk(dir) {
     // node_modules/.bun/<name@version>/node_modules/<name>; walk it too.
     if (name.startsWith(".") && name !== ".bun") continue;
     const full = join(dir, name);
-    if (name.startsWith("@")) {
+    // Scope folders and Bun's store hold packages one level down. The store
+    // (.bun/<name>@<version>/node_modules/<name>) has every installed version;
+    // .bun/node_modules is a hoisted view (one version per name, plus the
+    // workspace links), so both are walked.
+    if (name.startsWith("@") || name === ".bun" || name === "node_modules") {
       walk(full);
       continue;
     }
