@@ -1,0 +1,117 @@
+{
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "linux 7.3.0-10-generic x64",
+    "cpuModel": "AMD Ryzen 5 7520U with Radeon Graphics",
+    "logicalCores": 8,
+    "totalMemoryGiB": 14.36,
+    "freeMemoryGiBAtEnd": 6.31,
+    "peakHeapMiB": 130.12,
+    "seed": 1,
+    "warmupRuns": 2
+  },
+  "results": [
+    {
+      "resources": 100,
+      "operations": 20,
+      "verdict": "VIOLATION",
+      "findings": 4,
+      "coreValidateWorkflow": {
+        "runs": 30,
+        "medianMs": 1.74,
+        "p95Ms": 3.32,
+        "minMs": 1.34,
+        "maxMs": 4.57
+      },
+      "sdkRegisterAll": {
+        "runs": 30,
+        "medianMs": 0.63,
+        "p95Ms": 1.39,
+        "minMs": 0.48,
+        "maxMs": 1.57
+      },
+      "sdkValidateUncached": {
+        "runs": 30,
+        "medianMs": 1.5,
+        "p95Ms": 3.44,
+        "minMs": 1.16,
+        "maxMs": 4.29
+      },
+      "sdkValidateCached": {
+        "runs": 30,
+        "medianMs": 0.12,
+        "p95Ms": 0.25,
+        "minMs": 0.09,
+        "maxMs": 0.29
+      }
+    },
+    {
+      "resources": 1000,
+      "operations": 200,
+      "verdict": "VIOLATION",
+      "findings": 237,
+      "coreValidateWorkflow": {
+        "runs": 20,
+        "medianMs": 32.44,
+        "p95Ms": 41.93,
+        "minMs": 24.96,
+        "maxMs": 42.09
+      },
+      "sdkRegisterAll": {
+        "runs": 20,
+        "medianMs": 5.33,
+        "p95Ms": 8.18,
+        "minMs": 3.54,
+        "maxMs": 8.62
+      },
+      "sdkValidateUncached": {
+        "runs": 20,
+        "medianMs": 27.32,
+        "p95Ms": 35.07,
+        "minMs": 21.27,
+        "maxMs": 38.12
+      },
+      "sdkValidateCached": {
+        "runs": 20,
+        "medianMs": 1,
+        "p95Ms": 1.43,
+        "minMs": 0.76,
+        "maxMs": 1.44
+      }
+    },
+    {
+      "resources": 10000,
+      "operations": 2000,
+      "verdict": "VIOLATION",
+      "findings": 3844,
+      "coreValidateWorkflow": {
+        "runs": 10,
+        "medianMs": 1317.26,
+        "p95Ms": 1429.39,
+        "minMs": 1264.05,
+        "maxMs": 1429.39
+      },
+      "sdkRegisterAll": {
+        "runs": 10,
+        "medianMs": 49.01,
+        "p95Ms": 69.58,
+        "minMs": 41.49,
+        "maxMs": 69.58
+      },
+      "sdkValidateUncached": {
+        "runs": 10,
+        "medianMs": 861.49,
+        "p95Ms": 947.38,
+        "minMs": 793.37,
+        "maxMs": 947.38
+      },
+      "sdkValidateCached": {
+        "runs": 10,
+        "medianMs": 13.76,
+        "p95Ms": 25.96,
+        "minMs": 12.23,
+        "maxMs": 25.96
+      }
+    }
+  ]
+}
