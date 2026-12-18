@@ -11,6 +11,10 @@ const ALLOWED = new Set(["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "I
 // listed here must use an ALLOWED license.
 const DEV_TOOL_EXCEPTIONS = new Map([
   ["lightningcss", "MPL-2.0; required by Vite, which Vitest runs on. Test-time only, used unmodified, never shipped."],
+  [
+    "@iconify-json/simple-icons",
+    "CC0-1.0 public-domain dedication; icon data VitePress requires at docs build time; never shipped.",
+  ],
 ]);
 
 /** Exception entry for a package name, including its platform binaries (lightningcss-linux-x64-gnu, …). */

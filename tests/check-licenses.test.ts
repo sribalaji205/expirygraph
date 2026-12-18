@@ -20,6 +20,21 @@ function run(nodeModules: string) {
   return spawnSync(process.execPath, ["scripts/check-licenses.mjs", nodeModules], { cwd: ROOT, encoding: "utf8" });
 }
 
+/** Writes a published (non-private) workspace package at <base>/packages/<name> with the given dependencies. */
+function writePackage(base: string, name: string, dependencies: Record<string, string>): void {
+  const pkg = join(base, "packages", name);
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, "package.json"), JSON.stringify({ name, version: "0.0.0", dependencies }));
+}
+
+/** Runs the checker with <base> as the repository root (its packages/ and node_modules/). */
+function runIn(base: string) {
+  return spawnSync(process.execPath, [join(ROOT, "scripts/check-licenses.mjs"), "node_modules"], {
+    cwd: base,
+    encoding: "utf8",
+  });
+}
+
 describe("check-licenses", () => {
   it("checks every version in the Bun store, not only the hoisted one", () => {
     const nm = join(dir, "two-versions", "node_modules");
@@ -33,6 +48,29 @@ describe("check-licenses", () => {
     const r = run(nm);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("lib@1.0.0: GPL-3.0-only");
+  });
+
+  it("allows a dev-tool exception that no published package depends on", () => {
+    const base = join(dir, "exception-dev-only");
+    const store = join(base, "node_modules", ".bun");
+    storePackage(store, "@iconify-json/simple-icons", "1.2.107", "CC0-1.0");
+    storePackage(store, "a", "1.0.0", "MIT");
+    writePackage(base, "pub", { a: "1.0.0" });
+    const r = runIn(base);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("@iconify-json/simple-icons@1.2.107: CC0-1.0 public-domain dedication");
+  });
+
+  it("rejects a dev-tool exception that a published package depends on", () => {
+    const base = join(dir, "exception-shipped");
+    const store = join(base, "node_modules", ".bun");
+    storePackage(store, "@iconify-json/simple-icons", "1.2.107", "CC0-1.0");
+    writePackage(base, "pub", { "@iconify-json/simple-icons": "1.2.107" });
+    const r = runIn(base);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(
+      "@iconify-json/simple-icons: license exception is for dev tooling only, but it is a runtime dependency of a published package",
+    );
   });
 
   it("passes when every stored version is permissive", () => {

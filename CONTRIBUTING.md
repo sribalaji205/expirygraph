@@ -33,10 +33,13 @@ check, build, smoke tests and the package-contents check. Release steps are in
   including in test fixtures that could be mistaken for real ones.
 - **Dependencies:** only permissive licenses (MIT, Apache-2.0, BSD-2/3, ISC,
   0BSD). `bun run licenses` must pass. Pin exact versions and avoid adding a
-  dependency when a few lines of code suffice. The only exception is
-  `lightningcss` (MPL-2.0), which Vitest needs through Vite at test time; it is
-  never shipped, and the check fails if it ever becomes a runtime dependency.
-  New exceptions need a written reason in `scripts/check-licenses.mjs`.
+  dependency when a few lines of code suffice. There are two named exceptions,
+  both build or test tooling that is never shipped: `lightningcss` (MPL-2.0),
+  which Vitest needs through Vite at test time, and `@iconify-json/simple-icons`
+  (CC0-1.0, a public-domain dedication), icon data VitePress needs to build the
+  docs site. The check fails if either ever becomes a runtime dependency of a
+  published package. New exceptions need a written reason in
+  `scripts/check-licenses.mjs` and the maintainer's approval.
 - **Public API changes** need a changeset (`bun run changeset`) and doc
   updates in the same pull request. Publishing to npm is a manual step for the
   maintainer; there is no publish workflow.
