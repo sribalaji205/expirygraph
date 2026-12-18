@@ -312,10 +312,11 @@ All checks ran on a Linux x86-64 machine in a throwaway
 | Lockfile | `bun install --frozen-lockfile` | no changes |
 | Benchmarks | `node benchmarks/run.mjs --json` (2 CPUs, 2 GiB) | see [RESULTS.md](../benchmarks/RESULTS.md) |
 
-Benchmark medians (core `validateWorkflow`): 1.74 ms for 100 resources,
-32.44 ms for 1 000, 1 317.26 ms for 10 000; cached SDK re-checks 0.12 ms,
-1.00 ms and 13.76 ms. The host is shared; an earlier run measured up to about
-1.8× slower.
+Benchmark medians at the end of Phase 5 (core `validateWorkflow`): 1.74 ms
+for 100 resources, 32.44 ms for 1 000, 1 317.26 ms for 10 000; cached SDK
+re-checks 0.12 ms, 1.00 ms and 13.76 ms. The host is shared; an earlier run
+measured up to about 1.8× slower. These were superseded by the
+remediation-lookup fix below.
 
 ### Decisions made in Phase 5
 
@@ -370,11 +371,10 @@ Benchmark medians (core `validateWorkflow`): 1.74 ms for 100 resources,
 
 - The analyzer recognises only the patterns in [analyzer.md](analyzer.md),
   within a single file and without type information.
-- **Superlinear validation with many findings.** `refreshOr` in
-  `packages/core/src/rules/builtin.ts` finds each finding's resource with a
-  linear search, `O(findings × resources)`: about 62 % of a 10 000-resource
-  run in a CPU profile. Indexing resources by id would remove it; core was not
-  changed in this phase.
+- **Superlinear validation with many findings** (fixed after Phase 5, see
+  below). `refreshOr` in `packages/core/src/rules/builtin.ts` found each
+  finding's resource with a linear search, `O(findings × resources)`: about
+  62 % of a 10 000-resource run in a CPU profile.
 - Benchmarks ran on a shared machine; absolute numbers vary between runs.
 - The CI workflow has not run on GitHub yet (it runs on the next push).
 - `changeset status` needs git and was not run in the network-less test
@@ -397,6 +397,19 @@ Benchmark medians (core `validateWorkflow`): 1.74 ms for 100 resources,
 | All acceptance scenarios pass | Met | A1–A25 in [acceptance-tests.md](acceptance-tests.md) map to tests in core (A1–A21), CLI (A22), SDK (A23) and MCP server/agents (A24, A25); full suite 328/328 |
 | The repository includes usable documentation | Met | README, ARCHITECTURE, docs/ (cli, sdk, adapters, mcp, analyzer), examples with real output, benchmarks/RESULTS.md, CONTRIBUTING, SECURITY |
 
-What remains for v1.0: publishing to npm (needs the maintainer's approval),
-the first CI run on GitHub, the remediation-lookup performance fix, and the
-documentation site decision.
+What remains for v1.0: publishing to npm (needs the maintainer's approval)
+and the documentation site decision.
+
+## After Phase 5: remediation-lookup fix
+
+`refreshOr` now looks resources up through an index by id built once per model
+(a `WeakMap` keyed by the read-only model), so the rules add `O(findings)`
+instead of `O(findings × resources)`. No public API changed.
+
+| Check | Result |
+|---|---|
+| Output unchanged | SHA-256 of the full JSON report identical before and after for the seeded 100, 1 000 and 10 000-resource models |
+| Core `validateWorkflow`, 10 000 resources (old vs new, run alternately twice) | 2 133.12 / 1 484.33 ms → 290.29 / 261.10 ms |
+| Official run (new build) | 2.01 ms (100), 24.10 ms (1 000), 252.33 ms (10 000); cached SDK 0.14 / 0.95 / 19.58 ms |
+
+Details in [benchmarks/RESULTS.md](../benchmarks/RESULTS.md).

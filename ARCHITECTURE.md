@@ -230,12 +230,10 @@ operation edges and `Q` requirements (operation × resource pairs):
 Total `O(R + D + O + E + Q)` time and memory for the engine phases. No path
 enumeration is ever performed (conditional paths use interval bounds, §3.4).
 
-Measured exception: building remediation text looks up each finding's
-resource with a linear search (`refreshOr` in `rules/builtin.ts`), which is
-`O(F × R)` for `F` findings. With 10 000 resources and 3 844 findings this
-step takes most of the run, and validation time grows faster than linearly
-(see [benchmarks/RESULTS.md](benchmarks/RESULTS.md)). Indexing resources by id
-removes it; it is listed as a known limitation.
+Building remediation text looks up each finding's resource through an index
+by id that is built once per model, so the rules add `O(F)` for `F` findings.
+(A linear search here used to make validation `O(F × R)`; see the before/after
+numbers in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).)
 
 ---
 

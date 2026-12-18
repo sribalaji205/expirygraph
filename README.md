@@ -301,15 +301,14 @@ runs, milliseconds):
 
 | Resources | Operations | Core validate | SDK uncached | SDK cached |
 |---:|---:|---:|---:|---:|
-| 100 | 20 | 1.74 | 1.50 | 0.12 |
-| 1 000 | 200 | 32.44 | 27.32 | 1.00 |
-| 10 000 | 2 000 | 1 317.26 | 861.49 | 13.76 |
+| 100 | 20 | 2.01 | 1.78 | 0.14 |
+| 1 000 | 200 | 24.10 | 23.26 | 0.95 |
+| 10 000 | 2 000 | 252.33 | 270.15 | 19.58 |
 
 Measured on an AMD Ryzen 5 7520U, Linux x64, Node.js v24.22.3, in a container
 limited to 2 CPUs and 2 GiB, on a host running other workloads (runs vary by up
-to about 1.8×). Growth from 1 000 to 10 000 is superlinear because of a known
-`O(findings × resources)` lookup in the rules' remediation step. Method, p95,
-environment and profile: [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+to about 1.8×). Method, p95, environment and the before/after comparison for
+the remediation-lookup fix: [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
 
 ## Core API (v0.1)
 

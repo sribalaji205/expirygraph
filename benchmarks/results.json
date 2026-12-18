@@ -5,8 +5,8 @@
     "cpuModel": "AMD Ryzen 5 7520U with Radeon Graphics",
     "logicalCores": 8,
     "totalMemoryGiB": 14.36,
-    "freeMemoryGiBAtEnd": 6.31,
-    "peakHeapMiB": 130.12,
+    "freeMemoryGiBAtEnd": 2.99,
+    "peakHeapMiB": 129.43,
     "seed": 1,
     "warmupRuns": 2
   },
@@ -18,31 +18,31 @@
       "findings": 4,
       "coreValidateWorkflow": {
         "runs": 30,
-        "medianMs": 1.74,
-        "p95Ms": 3.32,
-        "minMs": 1.34,
-        "maxMs": 4.57
+        "medianMs": 2.01,
+        "p95Ms": 4.02,
+        "minMs": 1.3,
+        "maxMs": 4.7
       },
       "sdkRegisterAll": {
         "runs": 30,
-        "medianMs": 0.63,
-        "p95Ms": 1.39,
-        "minMs": 0.48,
-        "maxMs": 1.57
+        "medianMs": 0.72,
+        "p95Ms": 1.88,
+        "minMs": 0.51,
+        "maxMs": 2.18
       },
       "sdkValidateUncached": {
         "runs": 30,
-        "medianMs": 1.5,
-        "p95Ms": 3.44,
-        "minMs": 1.16,
-        "maxMs": 4.29
+        "medianMs": 1.78,
+        "p95Ms": 4.1,
+        "minMs": 1.13,
+        "maxMs": 5.19
       },
       "sdkValidateCached": {
         "runs": 30,
-        "medianMs": 0.12,
-        "p95Ms": 0.25,
+        "medianMs": 0.14,
+        "p95Ms": 0.24,
         "minMs": 0.09,
-        "maxMs": 0.29
+        "maxMs": 0.24
       }
     },
     {
@@ -52,31 +52,31 @@
       "findings": 237,
       "coreValidateWorkflow": {
         "runs": 20,
-        "medianMs": 32.44,
-        "p95Ms": 41.93,
-        "minMs": 24.96,
-        "maxMs": 42.09
+        "medianMs": 24.1,
+        "p95Ms": 37.84,
+        "minMs": 18.22,
+        "maxMs": 46.71
       },
       "sdkRegisterAll": {
         "runs": 20,
-        "medianMs": 5.33,
-        "p95Ms": 8.18,
-        "minMs": 3.54,
-        "maxMs": 8.62
+        "medianMs": 4.79,
+        "p95Ms": 8.6,
+        "minMs": 3.33,
+        "maxMs": 9.02
       },
       "sdkValidateUncached": {
         "runs": 20,
-        "medianMs": 27.32,
-        "p95Ms": 35.07,
-        "minMs": 21.27,
-        "maxMs": 38.12
+        "medianMs": 23.26,
+        "p95Ms": 43.39,
+        "minMs": 16.45,
+        "maxMs": 62.09
       },
       "sdkValidateCached": {
         "runs": 20,
-        "medianMs": 1,
-        "p95Ms": 1.43,
-        "minMs": 0.76,
-        "maxMs": 1.44
+        "medianMs": 0.95,
+        "p95Ms": 1.49,
+        "minMs": 0.78,
+        "maxMs": 2.1
       }
     },
     {
@@ -86,31 +86,31 @@
       "findings": 3844,
       "coreValidateWorkflow": {
         "runs": 10,
-        "medianMs": 1317.26,
-        "p95Ms": 1429.39,
-        "minMs": 1264.05,
-        "maxMs": 1429.39
+        "medianMs": 252.33,
+        "p95Ms": 268.2,
+        "minMs": 224.97,
+        "maxMs": 268.2
       },
       "sdkRegisterAll": {
         "runs": 10,
-        "medianMs": 49.01,
-        "p95Ms": 69.58,
-        "minMs": 41.49,
-        "maxMs": 69.58
+        "medianMs": 54.28,
+        "p95Ms": 87.5,
+        "minMs": 48.36,
+        "maxMs": 87.5
       },
       "sdkValidateUncached": {
         "runs": 10,
-        "medianMs": 861.49,
-        "p95Ms": 947.38,
-        "minMs": 793.37,
-        "maxMs": 947.38
+        "medianMs": 270.15,
+        "p95Ms": 347.21,
+        "minMs": 217.99,
+        "maxMs": 347.21
       },
       "sdkValidateCached": {
         "runs": 10,
-        "medianMs": 13.76,
-        "p95Ms": 25.96,
-        "minMs": 12.23,
-        "maxMs": 25.96
+        "medianMs": 19.58,
+        "p95Ms": 24.01,
+        "minMs": 15.23,
+        "maxMs": 24.01
       }
     }
   ]
