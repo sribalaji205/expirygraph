@@ -7,7 +7,8 @@
     "paths": {
       "@expirygraph/core": ["../core/src/index.ts"],
       "@expirygraph/sdk": ["../sdk/src/index.ts"],
-      "@expirygraph/mcp-server": ["../mcp-server/src/index.ts"]
+      "@expirygraph/mcp-server": ["../mcp-server/src/index.ts"],
+      "@expirygraph/analyzer-typescript": ["../analyzer-typescript/src/index.ts"]
     }
   },
   "include": ["src", "test"]

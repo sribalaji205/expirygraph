@@ -1,0 +1,36 @@
+{
+  "name": "@expirygraph/analyzer-typescript",
+  "version": "0.1.0",
+  "description": "Static pattern analyzer that extracts resource lifetimes and queue delays from TypeScript and JavaScript sources.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "expiry",
+    "ttl",
+    "static-analysis",
+    "typescript",
+    "presigned-url",
+    "jwt"
+  ],
+  "dependencies": {
+    "@expirygraph/core": "workspace:*",
+    "typescript": "6.0.3"
+  }
+}

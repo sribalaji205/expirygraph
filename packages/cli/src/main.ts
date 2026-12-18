@@ -10,6 +10,14 @@ import {
   redactText,
 } from "@expirygraph/core";
 import { Command, CommanderError, Option } from "commander";
+import {
+  type AnalyzerModule,
+  AnalyzerUnavailableError,
+  analyzeJson,
+  analyzeText,
+  analyzeYaml,
+  loadAnalyzer,
+} from "./analyze.js";
 import { ConfigError, loadConfigFile } from "./config.js";
 import { analyzeWorkflowDocument, type ConfigDocument, classifyDocument, evaluateDocument } from "./evaluate.js";
 import { mermaidGraph } from "./graph.js";
@@ -32,6 +40,8 @@ export interface CliIO {
   readonly now: () => number;
   /** Starts the MCP server over stdio (`expirygraph mcp`); absent when it is not available. */
   readonly startMcp?: (options: { readonly now?: number }) => Promise<void>;
+  /** Loads the source analyzer (`expirygraph analyze`); absent when it is not available. */
+  readonly loadAnalyzer?: () => Promise<AnalyzerModule>;
 }
 
 export function processIO(): CliIO {
@@ -43,6 +53,7 @@ export function processIO(): CliIO {
     cwd: process.cwd(),
     now: () => Date.now(),
     startMcp: startMcpServer,
+    loadAnalyzer,
   };
 }
 
@@ -247,6 +258,55 @@ function buildProgram(io: CliIO, setCode: (code: number) => void, styleRef: { st
         if (error instanceof McpUnavailableError) {
           io.stderr(
             "The MCP server is in the @expirygraph/mcp-server package. Install it next to the CLI, or run expirygraph-mcp.\n",
+          );
+          setCode(EXIT.ERROR);
+          return;
+        }
+        setCode(reportError(io, styleRef.style, error));
+      }
+    });
+
+  program
+    .command("analyze")
+    .description(
+      "extract resource lifetimes from TypeScript/JavaScript sources (needs @expirygraph/analyzer-typescript)",
+    )
+    .argument("<paths...>", "files or directories to analyse")
+    .addOption(new Option("--format <format>", "output format").choices(["text", "json", "yaml"]).default("text"))
+    .option("--out <file>", "write the output to this file instead of stdout")
+    .option("-f, --force", "overwrite the --out file if it exists")
+    .action(async (paths: string[], opts: { format: "text" | "json" | "yaml"; out?: string; force?: boolean }) => {
+      const style = styleFor(globals());
+      try {
+        if (!io.loadAnalyzer) throw new AnalyzerUnavailableError();
+        const analyzer = await io.loadAnalyzer();
+        const report = analyzer.analyzePaths(paths, { root: io.cwd });
+        const text =
+          opts.format === "json"
+            ? analyzeJson(report)
+            : opts.format === "yaml"
+              ? analyzeYaml(report)
+              : analyzeText(report, opts.out ? createStyle(false) : style);
+        if (opts.out) {
+          try {
+            writeFileSync(resolve(io.cwd, opts.out), text, { flag: opts.force ? "w" : "wx", encoding: "utf8" });
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+              throw new ConfigError(`${opts.out} already exists; use --force to overwrite it.`);
+            }
+            throw new ConfigError(`Cannot write ${opts.out}.`);
+          }
+          io.stdout(
+            `Wrote ${opts.out}: ${report.facts.length} fact(s), ${report.limitations.length} not analysable (UNKNOWN).\n`,
+          );
+        } else {
+          io.stdout(text);
+        }
+        setCode(EXIT.PASS);
+      } catch (error) {
+        if (error instanceof AnalyzerUnavailableError) {
+          io.stderr(
+            "The source analyzer is in the @expirygraph/analyzer-typescript package. Install it next to the CLI.\n",
           );
           setCode(EXIT.ERROR);
           return;

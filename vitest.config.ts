@@ -13,6 +13,7 @@ export default defineConfig({
       "@expirygraph/adapter-jwt": src("adapter-jwt"),
       "@expirygraph/adapter-redis": src("adapter-redis"),
       "@expirygraph/mcp-server": src("mcp-server"),
+      "@expirygraph/analyzer-typescript": src("analyzer-typescript"),
     },
   },
   test: {

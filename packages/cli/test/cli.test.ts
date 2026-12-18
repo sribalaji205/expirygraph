@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { ResourceInputSchema } from "@expirygraph/core";
 import { describe, expect, it } from "vitest";
+import { loadAnalyzer } from "../src/analyze.js";
 import { loadMcpServer } from "../src/mcp.js";
 import { VERSION } from "../src/version.js";
 import { cli, NOW, NOW_MS, ROOT, tempDir, UNKNOWN_YAML, videoJson, withFile } from "./helpers.js";
@@ -21,7 +23,7 @@ describe("global options", () => {
   it("prints help with every command and exits 0", async () => {
     const r = await cli(["--help"]);
     expect(r.code).toBe(0);
-    for (const cmd of ["init", "check", "graph", "explain", "simulate", "mcp"]) expect(r.out).toContain(cmd);
+    for (const cmd of ["init", "check", "graph", "explain", "simulate", "mcp", "analyze"]) expect(r.out).toContain(cmd);
   });
 
   it("prints help when run without arguments", async () => {
@@ -459,5 +461,66 @@ describe("mcp", () => {
     const mod = await loadMcpServer();
     expect(typeof mod.serveStdio).toBe("function");
     expect(typeof mod.createExpiryGraphServer).toBe("function");
+  });
+});
+
+describe("analyze", () => {
+  const FIXTURES = "packages/analyzer-typescript/fixtures";
+
+  it("prints facts, limitations and the scope as text", async () => {
+    const r = await cli(["analyze", FIXTURES], { loadAnalyzer });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("5 file(s) scanned");
+    expect(r.out).toMatch(/presign-worker\.ts:11:\d+\s+aws-s3-presign/);
+    expect(r.out).toContain("Not analysable (UNKNOWN)");
+    expect(r.out).toContain("only the listed call shapes");
+    expect(r.out).not.toContain("\u001b[");
+  });
+
+  it("emits a JSON report whose resources pass the core schema", async () => {
+    const r = await cli(["analyze", FIXTURES, "--format", "json"], { loadAnalyzer });
+    expect(r.code).toBe(0);
+    const report = JSON.parse(r.out);
+    expect(report.schemaVersion).toBe(1);
+    expect(report.facts.length).toBeGreaterThan(10);
+    expect(report.facts[0].file).toMatch(/^packages\/analyzer-typescript\/fixtures\//);
+    for (const res of report.config.resources) expect(() => ResourceInputSchema.parse(res)).not.toThrow();
+  });
+
+  it("emits YAML", async () => {
+    const r = await cli(["analyze", `${FIXTURES}/cache.ts`, "--format", "yaml"], { loadAnalyzer });
+    expect(r.code).toBe(0);
+    expect(r.out).toMatch(/^schemaVersion: 1/);
+    expect(r.out).toContain("redis:report:latest");
+  });
+
+  it("writes --out and refuses to overwrite without --force", async () => {
+    const dir = tempDir();
+    const out = join(dir, "facts.json");
+    const first = await cli(["analyze", FIXTURES, "--format", "json", "--out", out], { loadAnalyzer });
+    expect(first.code).toBe(0);
+    expect(first.out).toMatch(/^Wrote .*facts\.json: \d+ fact\(s\)/);
+    expect(JSON.parse(readFileSync(out, "utf8")).schemaVersion).toBe(1);
+    const again = await cli(["analyze", FIXTURES, "--out", out], { loadAnalyzer });
+    expect(again.code).toBe(2);
+    expect(again.err).toContain("already exists");
+    const forced = await cli(["analyze", FIXTURES, "--out", out, "--force"], { loadAnalyzer });
+    expect(forced.code).toBe(0);
+  });
+
+  it("reports a missing path as skipped, not as a crash", async () => {
+    const r = await cli(["analyze", "no-such-dir", "--format", "json"], { loadAnalyzer });
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.out).filesSkipped).toEqual([{ file: "no-such-dir", reason: "not found or not readable" }]);
+  });
+
+  it("exits 2 with an install hint when the analyzer package is not available", async () => {
+    const r = await cli(["analyze", FIXTURES]);
+    expect(r.code).toBe(2);
+    expect(r.err).toContain("@expirygraph/analyzer-typescript");
+  });
+
+  it("rejects an unknown --format", async () => {
+    expect((await cli(["analyze", FIXTURES, "--format", "xml"], { loadAnalyzer })).code).toBe(2);
   });
 });
