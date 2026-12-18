@@ -397,8 +397,8 @@ remediation-lookup fix below.
 | All acceptance scenarios pass | Met | A1–A25 in [acceptance-tests.md](acceptance-tests.md) map to tests in core (A1–A21), CLI (A22), SDK (A23) and MCP server/agents (A24, A25); full suite 328/328 |
 | The repository includes usable documentation | Met | README, ARCHITECTURE, docs/ (cli, sdk, adapters, mcp, analyzer), examples with real output, benchmarks/RESULTS.md, CONTRIBUTING, SECURITY |
 
-What remains for v1.0: publishing to npm (needs the maintainer's approval)
-and the documentation site decision.
+What remains for v1.0: publishing to npm (needs the maintainer's approval;
+the packages are ready, see below) and the documentation site decision.
 
 ## After Phase 5: remediation-lookup fix
 
@@ -413,3 +413,35 @@ instead of `O(findings × resources)`. No public API changed.
 | Official run (new build) | 2.01 ms (100), 24.10 ms (1 000), 252.33 ms (10 000); cached SDK 0.14 / 0.95 / 19.58 ms |
 
 Details in [benchmarks/RESULTS.md](../benchmarks/RESULTS.md).
+
+## v1.0 readiness (18 Dec 2026)
+
+**npm packages: ready, not published.** Every publishable package has
+complete metadata (description, keywords, Apache-2.0, repository with its
+directory, homepage, bugs, engines, a `files` whitelist, exports and types,
+`publishConfig` with public access and provenance). Source maps now embed
+their TypeScript sources (`inlineSources`), so the shipped maps work without
+`src/`. `scripts/check-pack.mjs` (`bun run pack:check`, also in CI) checks
+each tarball's contents and metadata.
+
+| Check | Result |
+|---|---|
+| `bun run pack:check` | 8/8 packages ok; packed sizes 6.7 kB (adapter-redis) to 95.2 kB (core) |
+| Negative check | Adding `src` to a package's `files` makes it fail ("must not ship src/index.ts") |
+| Real install | Tarballs from `bun pm pack` (internal `workspace:*` versions rewritten to `0.1.0`) installed into an empty project; then, offline: `npx expirygraph --version` → 0.1.0; `check` → EG003 on the unsafe example, exit 0 on the safe one; ESM imports of core, sdk and the three adapters; `expirygraph-mcp` answers `initialize`; `expirygraph analyze` finds the presigned-URL fact |
+
+Release steps: [releasing.md](releasing.md). Nothing publishes automatically.
+
+**Documentation site: waiting on a licence decision.** VitePress 1.6.4 (MIT)
+depends on `@iconify-json/simple-icons`, which is licensed CC0-1.0. CC0 is a
+public-domain dedication, but it is not on this project's allow-list, so the
+licence check fails and no exception was added without the maintainer's
+decision. Until then the Markdown docs render on GitHub and the landing page
+links to them.
+
+**Website.** The landing page now has a "What's inside" overview of the five
+parts with a one-line example and docs link each, a "Use with AI agents"
+section with the Claude Desktop and Claude Code configuration, a CI link and
+the updated roadmap. Lighthouse 13.9.0 (local static server, 2 CPUs): mobile
+Performance 94 / 100 / 100 over three runs (Accessibility, Best Practices and
+SEO 100 every run); desktop 100 in all four categories every run.

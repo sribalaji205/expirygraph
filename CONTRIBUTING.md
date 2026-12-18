@@ -11,10 +11,12 @@ bun run verify   # typecheck + lint + tests + license check
 ```
 
 `bun run build` builds every package into its `dist`; `bun run smoke` runs the
-built packages, CLI, SDK example, MCP server and analyzer under plain Node.
+built packages, CLI, SDK example, MCP server and analyzer under plain Node;
+`bun run pack:check` checks what each package would put in its npm tarball.
 CI (`.github/workflows/ci.yml`) runs the same steps on every push and pull
 request to `main`: frozen-lockfile install, typecheck, lint, tests, license
-check, build and smoke tests.
+check, build, smoke tests and the package-contents check. Release steps are in
+[docs/releasing.md](docs/releasing.md).
 
 ## Ground rules
 

@@ -423,9 +423,10 @@ Details: [docs/implementation-plan.md](docs/implementation-plan.md) ·
 See [CONTRIBUTING.md](CONTRIBUTING.md). Dependencies must use permissive
 licenses (MIT, Apache-2.0, BSD, ISC); `bun run licenses` enforces this. CI
 ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs typecheck, lint,
-tests, the license check, the build and the smoke tests on every push and pull
-request to `main`. Changes to public packages get a changeset
-(`bun run changeset`); publishing is manual.
+tests, the license check, the build, the smoke tests and a check of every
+package's npm tarball contents on every push and pull request to `main`.
+Changes to public packages get a changeset (`bun run changeset`); publishing is
+manual and needs the maintainer's approval: [docs/releasing.md](docs/releasing.md).
 
 ## License
 
