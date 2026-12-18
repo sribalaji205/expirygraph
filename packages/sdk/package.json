@@ -2,7 +2,24 @@
   "name": "@expirygraph/sdk",
   "version": "0.1.0",
   "description": "Runtime SDK: register resource lifetime metadata, validate operations, workflows and checkpoints, and refresh through application callbacks.",
+  "keywords": [
+    "expiry",
+    "ttl",
+    "sdk",
+    "runtime",
+    "workflow",
+    "ai-agents"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/sdk.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/sdk"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,14 +38,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "ttl",
-    "sdk",
-    "runtime",
-    "workflow",
-    "ai-agents"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*"
   },

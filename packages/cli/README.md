@@ -4,7 +4,7 @@ Command-line checks for incompatible resource lifetimes: finds operations in a
 workflow, async job or AI agent pipeline that may need a signed URL,
 credential, token or temporary file after it has expired.
 
-Status: v0.2, built from source; not published to npm yet. Requires Node.js
+Status: pre-release (0.1.0), built from source; not published to npm yet. Requires Node.js
 22.12 or newer.
 
 ```sh

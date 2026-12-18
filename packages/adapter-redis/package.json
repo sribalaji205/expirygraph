@@ -2,7 +2,22 @@
   "name": "@expirygraph/adapter-redis",
   "version": "0.1.0",
   "description": "Reads key TTLs through a client you supply and turns them into lifetime metadata.",
+  "keywords": [
+    "expiry",
+    "redis",
+    "ttl",
+    "cache"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/adapters.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/adapter-redis"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,12 +36,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "redis",
-    "ttl",
-    "cache"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*"
   }

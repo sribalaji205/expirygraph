@@ -2,7 +2,24 @@
   "name": "@expirygraph/core",
   "version": "0.1.0",
   "description": "Deterministic temporal validation engine: detects operations that may need a resource after it expires.",
+  "keywords": [
+    "expiry",
+    "ttl",
+    "temporal",
+    "validation",
+    "workflow",
+    "reliability"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,14 +38,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "ttl",
-    "temporal",
-    "validation",
-    "workflow",
-    "reliability"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "zod": "4.6.7"
   }

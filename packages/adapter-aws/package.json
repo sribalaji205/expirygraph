@@ -2,7 +2,23 @@
   "name": "@expirygraph/adapter-aws",
   "version": "0.1.0",
   "description": "Extracts lifetime metadata from S3 presigned URLs and temporary AWS credentials, without storing the URL, signature or keys.",
+  "keywords": [
+    "expiry",
+    "aws",
+    "s3",
+    "presigned-url",
+    "sts"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/adapters.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/adapter-aws"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,13 +37,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "aws",
-    "s3",
-    "presigned-url",
-    "sts"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*"
   }

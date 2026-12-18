@@ -2,7 +2,21 @@
   "name": "@expirygraph/adapter-jwt",
   "version": "0.1.0",
   "description": "Decodes JWT exp/iat/nbf claims into lifetime metadata. Decoding is not verification; the token is never stored.",
+  "keywords": [
+    "expiry",
+    "jwt",
+    "token"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/adapters.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/adapter-jwt"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,11 +35,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "jwt",
-    "token"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*"
   }

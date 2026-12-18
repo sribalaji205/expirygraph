@@ -19,6 +19,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "licenses": "node scripts/check-licenses.mjs",
+    "pack:check": "node scripts/check-pack.mjs",
     "verify": "bun run typecheck && bun run lint && bun run test && bun run licenses",
     "changeset": "changeset",
     "version-packages": "changeset version",

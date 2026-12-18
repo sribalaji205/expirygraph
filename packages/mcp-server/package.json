@@ -2,7 +2,23 @@
   "name": "@expirygraph/mcp-server",
   "version": "0.1.0",
   "description": "Local stdio MCP server that lets AI agents check resource lifetimes before they act.",
+  "keywords": [
+    "expiry",
+    "ttl",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/mcp.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/mcp-server"
+  },
   "type": "module",
   "bin": {
     "expirygraph-mcp": "./dist/bin.js"
@@ -23,13 +39,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "ttl",
-    "mcp",
-    "model-context-protocol",
-    "ai-agents"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*",
     "@expirygraph/sdk": "workspace:*",

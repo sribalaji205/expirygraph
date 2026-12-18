@@ -2,7 +2,24 @@
   "name": "@expirygraph/analyzer-typescript",
   "version": "0.1.0",
   "description": "Static pattern analyzer that extracts resource lifetimes and queue delays from TypeScript and JavaScript sources.",
+  "keywords": [
+    "expiry",
+    "ttl",
+    "static-analysis",
+    "typescript",
+    "presigned-url",
+    "jwt"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/analyzer.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/analyzer-typescript"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,14 +38,10 @@
   "engines": {
     "node": ">=20"
   },
-  "keywords": [
-    "expiry",
-    "ttl",
-    "static-analysis",
-    "typescript",
-    "presigned-url",
-    "jwt"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*",
     "typescript": "6.0.3"

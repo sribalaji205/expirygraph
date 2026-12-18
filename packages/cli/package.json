@@ -2,7 +2,24 @@
   "name": "expirygraph",
   "version": "0.1.0",
   "description": "Command-line checks for incompatible resource lifetimes in workflows, async jobs and AI agent pipelines.",
+  "keywords": [
+    "expiry",
+    "ttl",
+    "cli",
+    "workflow",
+    "reliability",
+    "ci"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md",
+  "bugs": {
+    "url": "https://github.com/sribalaji205/expirygraph/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sribalaji205/expirygraph.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
   "bin": {
     "expirygraph": "./dist/bin.js"
@@ -23,14 +40,10 @@
   "engines": {
     "node": ">=22.12"
   },
-  "keywords": [
-    "expiry",
-    "ttl",
-    "cli",
-    "workflow",
-    "reliability",
-    "ci"
-  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "dependencies": {
     "@expirygraph/core": "workspace:*",
     "commander": "15.1.0",

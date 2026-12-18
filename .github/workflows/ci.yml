@@ -39,3 +39,5 @@ jobs:
         run: bun run build
       - name: Smoke tests (built packages under plain Node)
         run: bun run smoke
+      - name: Package contents (npm pack dry run)
+        run: bun run pack:check
