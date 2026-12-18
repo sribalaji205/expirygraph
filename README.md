@@ -5,7 +5,9 @@
 
 [![CI](https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml/badge.svg)](https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml)
 
-**Website:** [sribalaji205.github.io/expirygraph](https://sribalaji205.github.io/expirygraph/)
+**Website:** [sribalaji205.github.io/expirygraph](https://sribalaji205.github.io/expirygraph/) ·
+**Docs:** [sribalaji205.github.io/expirygraph/docs](https://sribalaji205.github.io/expirygraph/docs/)
+([getting started](https://sribalaji205.github.io/expirygraph/docs/getting-started))
 
 ExpiryGraph is an open-source temporal reliability engine. Given what you know
 about each resource's lifetime (signed URLs, temporary credentials, tokens,

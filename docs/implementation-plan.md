@@ -398,7 +398,8 @@ remediation-lookup fix below.
 | The repository includes usable documentation | Met | README, ARCHITECTURE, docs/ (cli, sdk, adapters, mcp, analyzer), examples with real output, benchmarks/RESULTS.md, CONTRIBUTING, SECURITY |
 
 What remains for v1.0: publishing to npm (needs the maintainer's approval;
-the packages are ready, see below) and the documentation site decision.
+the packages are ready, see below). The documentation site is built and
+deployed with the website.
 
 ## After Phase 5: remediation-lookup fix
 
@@ -432,12 +433,11 @@ each tarball's contents and metadata.
 
 Release steps: [releasing.md](releasing.md). Nothing publishes automatically.
 
-**Documentation site: waiting on a licence decision.** VitePress 1.6.4 (MIT)
-depends on `@iconify-json/simple-icons`, which is licensed CC0-1.0. CC0 is a
-public-domain dedication, but it is not on this project's allow-list, so the
-licence check fails and no exception was added without the maintainer's
-decision. Until then the Markdown docs render on GitHub and the landing page
-links to them.
+**Documentation site: decided and built.** VitePress 1.6.4 (MIT) depends on
+`@iconify-json/simple-icons`, licensed CC0-1.0 (a public-domain dedication).
+The maintainer approved it as a second named dev-tool exception; it is used
+only to build the docs and the licence check still fails if a published
+package ever depends on it. See "Documentation site" below.
 
 **Website.** The landing page now has a "What's inside" overview of the five
 parts with a one-line example and docs link each, a "Use with AI agents"
@@ -445,3 +445,29 @@ section with the Claude Desktop and Claude Code configuration, a CI link and
 the updated roadmap. Lighthouse 13.9.0 (local static server, 2 CPUs): mobile
 Performance 94 / 100 / 100 over three runs (Accessibility, Best Practices and
 SEO 100 every run); desktop 100 in all four categories every run.
+
+## Documentation site (18 Dec 2026)
+
+The VitePress site at
+[sribalaji205.github.io/expirygraph/docs](https://sribalaji205.github.io/expirygraph/docs/)
+is built from `docs/` and deployed with the landing page by the Pages
+workflow (landing page at the root, docs under `docs/`).
+
+- Pages: getting started (spec §19, with output from real runs),
+  troubleshooting (real error messages), the rule reference generated from
+  `RULE_CATALOG` (`scripts/gen-rules-doc.mjs`; `tests/rules-doc.test.ts` fails
+  if it drifts), CLI, SDK, adapters, MCP server, analyzer, architecture,
+  security, benchmarks, acceptance tests, roadmap, releasing and this plan.
+  Architecture, security and benchmarks include the repository files, so there
+  is one source for each.
+- Links written for GitHub are rewritten at build time: repository Markdown
+  with a page on the site goes to that page, other files go to GitHub. Heading
+  anchors use GitHub-style slugs, so the same links work in both places.
+- Local search, sitemap (`docs/sitemap.xml`, listed in the site's sitemap
+  index), canonical URLs and a meta description per page. Fonts are bundled;
+  no external scripts, styles or fonts.
+- The docs are not part of any npm package (`bun run pack:check` still checks
+  every tarball).
+- VitePress 1.6.4 brings 115 packages; the licence check passes with the two
+  named dev-tool exceptions (`lightningcss`, `@iconify-json/simple-icons`).
+
