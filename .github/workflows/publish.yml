@@ -1,0 +1,59 @@
+name: Publish to npm
+
+# Runs only when started by hand from the Actions tab. It is a dry run unless
+# "dry_run" is unticked. Real publishing needs the NPM_TOKEN secret on the
+# protected "npm" environment, whose required reviewers approve each run.
+# See docs/releasing.md.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (pack and check everything, publish nothing)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+      - name: Verify (typecheck, lint, tests, licenses)
+        run: bun run verify
+      - name: Build
+        run: bun run build
+      - name: Smoke tests
+        run: bun run smoke
+      - name: Package contents
+        run: bun run pack:check
+      - name: Publish (dependencies first; already published versions are skipped)
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "false" ]; then
+            node scripts/publish-packages.mjs --publish
+          else
+            node scripts/publish-packages.mjs
+          fi

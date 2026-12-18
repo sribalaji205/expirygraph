@@ -80,52 +80,45 @@ npm generates provenance only inside a supported CI system (GitHub Actions
 with an OIDC token), so publishing from a laptop with these settings fails.
 There are two ways to publish.
 
-### Option A: a GitHub Actions workflow you run by hand (recommended)
+### Option A: the publish workflow (recommended)
 
-Create the workflow below in a pull request, review it, and run it manually
-from the Actions tab when you want to release. It needs an npm automation
-token stored as the `NPM_TOKEN` repository secret and runs in a protected
-`npm` environment, so a reviewer must approve each run.
+`.github/workflows/publish.yml` publishes from GitHub Actions, with npm
+provenance. It only runs when started by hand, only from `main`, and it is a
+dry run unless you untick **Dry run**.
 
-```yaml
-name: Publish to npm
-on: workflow_dispatch
-permissions:
-  contents: read
-  id-token: write      # provenance
-jobs:
-  publish:
-    runs-on: ubuntu-latest
-    environment: npm    # add required reviewers to this environment
-    steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.5
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-      - run: bun install --frozen-lockfile
-      - run: bun run verify && bun run build && bun run smoke && bun run pack:check
-      - name: Pack with Bun (rewrites workspace versions)
-        run: |
-          mkdir -p release
-          for p in core sdk adapter-aws adapter-jwt adapter-redis mcp-server analyzer-typescript cli; do
-            (cd packages/$p && bun pm pack --destination ../../release)
-          done
-      - name: Publish in dependency order
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          for f in core sdk adapter-aws adapter-jwt adapter-redis mcp-server analyzer-typescript; do
-            npm publish "release/expirygraph-$f-"*.tgz --provenance --access public
-          done
-          npm publish release/expirygraph-0.1.0.tgz --provenance --access public
-```
+One-time setup on GitHub:
 
-The last line names the CLI tarball for `0.1.0`; change it to the version
-being released.
+1. Create an npm access token that can publish the `expirygraph` package and
+   the `@expirygraph` scope (a granular token with read and write access to
+   packages; an automation token also works).
+2. In the repository settings, create an environment named `npm`, add
+   yourself (or another maintainer) as a **required reviewer**, and add the
+   token to that environment as the secret `NPM_TOKEN`. Secrets stored on the
+   environment are only available to runs that a reviewer has approved.
+
+To release:
+
+1. Make sure `main` has a green CI run and the versions you want.
+2. Actions → **Publish to npm** → **Run workflow** on `main`, leave **Dry
+   run** ticked, approve the run, and read the log: every package is packed,
+   checked and passed to `npm publish --dry-run`.
+3. Run it again with **Dry run** unticked and approve it to publish.
+
+The workflow runs the full check (verify, build, smoke, package contents),
+then `scripts/publish-packages.mjs`, which:
+
+- packs each package with `bun pm pack`, so `workspace:*` becomes the real
+  version;
+- refuses a tarball whose name or version differs from the source or that
+  still contains a `workspace:` range;
+- publishes dependencies first (the order comes from the packages' own
+  dependencies, so adding a package needs no workflow change);
+- skips any version that is already on npm, so a run that failed halfway can
+  simply be started again.
+
+After the first release you can switch to npm's trusted publishing (OIDC,
+no token): configure each package on npmjs.com to trust this repository and
+the `publish.yml` workflow, then remove the `NPM_TOKEN` secret.
 
 ### Option B: from your own machine, without provenance
 
