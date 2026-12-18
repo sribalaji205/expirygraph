@@ -1,5 +1,14 @@
 import type { RequirementCheck } from "../engine/requirements.js";
-import type { ConsumptionSemantics, Evidence, Recommendation, Remediation, Severity, Verdict } from "../model/types.js";
+import type {
+  ConsumptionSemantics,
+  Evidence,
+  Model,
+  Recommendation,
+  Remediation,
+  Resource,
+  Severity,
+  Verdict,
+} from "../model/types.js";
 import { formatDuration } from "../time/duration.js";
 import { formatTimestamp } from "../time/timestamp.js";
 import type { FindingDraft, Rule, RuleContext } from "./types.js";
@@ -133,6 +142,21 @@ function draft(
   };
 }
 
+// Resources by id, built once per model. Rules look a resource up for every
+// finding; a linear scan made validation O(findings × resources). Models are
+// read-only once built, so the index stays valid for the model's lifetime and
+// the WeakMap lets it be collected with the model.
+const resourceIndexes = new WeakMap<Model, ReadonlyMap<string, Resource>>();
+
+function resourceById(model: Model, id: string): Resource | undefined {
+  let index = resourceIndexes.get(model);
+  if (index === undefined) {
+    index = new Map(model.resources.map((r) => [r.id, r]));
+    resourceIndexes.set(model, index);
+  }
+  return index.get(id);
+}
+
 function refreshOr(
   ctx: RuleContext,
   resourceId: string,
@@ -140,7 +164,7 @@ function refreshOr(
   fallbackText: string,
   opId: string,
 ): Remediation {
-  const r = ctx.model.resources.find((x) => x.id === resourceId);
+  const r = resourceById(ctx.model, resourceId);
   if (r?.refresh?.refreshable) {
     return {
       action: "REFRESH_RESOURCE",
