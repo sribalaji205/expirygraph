@@ -2,16 +2,20 @@
 // example and checks the exit codes: unsafe.yaml -> 1, safe.yaml -> 0. Also
 // checks that a reader closing the pipe early (`| head -1`) does not crash it.
 import { spawn, spawnSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const bin = `${root}packages/cli/dist/bin.js`;
 const expected = { "unsafe.yaml": 1, "safe.yaml": 0 };
 let failures = 0;
+// Config examples are the folders holding unsafe.yaml or safe.yaml (code
+// examples such as sdk-worker have neither). A folder with only one of the
+// two still fails below, because both are expected.
 const dirs = readdirSync(`${root}examples`, { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
+  .filter((name) => Object.keys(expected).some((file) => existsSync(`${root}examples/${name}/${file}`)))
   .sort();
 for (const dir of dirs) {
   for (const [file, code] of Object.entries(expected)) {

@@ -1,10 +1,18 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const src = (name: string): string => fileURLToPath(new URL(`./packages/${name}/src/index.ts`, import.meta.url));
+
 export default defineConfig({
   resolve: {
     // Tests run against workspace sources, so no build is needed first.
-    alias: { "@expirygraph/core": fileURLToPath(new URL("./packages/core/src/index.ts", import.meta.url)) },
+    alias: {
+      "@expirygraph/core": src("core"),
+      "@expirygraph/sdk": src("sdk"),
+      "@expirygraph/adapter-aws": src("adapter-aws"),
+      "@expirygraph/adapter-jwt": src("adapter-jwt"),
+      "@expirygraph/adapter-redis": src("adapter-redis"),
+    },
   },
   test: {
     include: ["packages/*/test/**/*.test.ts", "tests/**/*.test.ts"],

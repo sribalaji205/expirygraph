@@ -1,0 +1,32 @@
+{
+  "name": "@expirygraph/adapter-jwt",
+  "version": "0.1.0",
+  "description": "Decodes JWT exp/iat/nbf claims into lifetime metadata. Decoding is not verification; the token is never stored.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "expiry",
+    "jwt",
+    "token"
+  ],
+  "dependencies": {
+    "@expirygraph/core": "workspace:*"
+  }
+}

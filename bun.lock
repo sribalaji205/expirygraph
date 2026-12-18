@@ -13,6 +13,34 @@
         "vitest": "5.1.2",
       },
     },
+    "examples/sdk-worker": {
+      "name": "@expirygraph/example-sdk-worker",
+      "dependencies": {
+        "@expirygraph/adapter-aws": "workspace:*",
+        "@expirygraph/sdk": "workspace:*",
+      },
+    },
+    "packages/adapter-aws": {
+      "name": "@expirygraph/adapter-aws",
+      "version": "0.1.0",
+      "dependencies": {
+        "@expirygraph/core": "workspace:*",
+      },
+    },
+    "packages/adapter-jwt": {
+      "name": "@expirygraph/adapter-jwt",
+      "version": "0.1.0",
+      "dependencies": {
+        "@expirygraph/core": "workspace:*",
+      },
+    },
+    "packages/adapter-redis": {
+      "name": "@expirygraph/adapter-redis",
+      "version": "0.1.0",
+      "dependencies": {
+        "@expirygraph/core": "workspace:*",
+      },
+    },
     "packages/cli": {
       "name": "expirygraph",
       "version": "0.1.0",
@@ -30,6 +58,18 @@
       "version": "0.1.0",
       "dependencies": {
         "zod": "4.6.7",
+      },
+    },
+    "packages/sdk": {
+      "name": "@expirygraph/sdk",
+      "version": "0.1.0",
+      "dependencies": {
+        "@expirygraph/core": "workspace:*",
+      },
+      "devDependencies": {
+        "@expirygraph/adapter-aws": "workspace:*",
+        "@expirygraph/adapter-jwt": "workspace:*",
+        "@expirygraph/adapter-redis": "workspace:*",
       },
     },
   },
@@ -66,7 +106,17 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.11", "", { "os": "win32", "cpu": "x64" }, "sha512-437Nx3EftvyX0c6HwOPmtehmgjLR5sROsNEilp7sb+6rUmYPTjItsC6AG+Cuhp/xbgi0deMQ9+lyo1CKvxwHJQ=="],
 
+    "@expirygraph/adapter-aws": ["@expirygraph/adapter-aws@workspace:packages/adapter-aws"],
+
+    "@expirygraph/adapter-jwt": ["@expirygraph/adapter-jwt@workspace:packages/adapter-jwt"],
+
+    "@expirygraph/adapter-redis": ["@expirygraph/adapter-redis@workspace:packages/adapter-redis"],
+
     "@expirygraph/core": ["@expirygraph/core@workspace:packages/core"],
+
+    "@expirygraph/example-sdk-worker": ["@expirygraph/example-sdk-worker@workspace:examples/sdk-worker"],
+
+    "@expirygraph/sdk": ["@expirygraph/sdk@workspace:packages/sdk"],
 
     "@jridgewell/resolve-uri": ["@jridgewell/resolve-uri@3.1.3", "", {}, "sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g=="],
 

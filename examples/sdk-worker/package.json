@@ -1,0 +1,12 @@
+{
+  "name": "@expirygraph/example-sdk-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node main.ts"
+  },
+  "dependencies": {
+    "@expirygraph/adapter-aws": "workspace:*",
+    "@expirygraph/sdk": "workspace:*"
+  }
+}

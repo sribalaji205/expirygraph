@@ -1,0 +1,40 @@
+{
+  "name": "@expirygraph/sdk",
+  "version": "0.1.0",
+  "description": "Runtime SDK: register resource lifetime metadata, validate operations, workflows and checkpoints, and refresh through application callbacks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "expiry",
+    "ttl",
+    "sdk",
+    "runtime",
+    "workflow",
+    "ai-agents"
+  ],
+  "dependencies": {
+    "@expirygraph/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@expirygraph/adapter-aws": "workspace:*",
+    "@expirygraph/adapter-jwt": "workspace:*",
+    "@expirygraph/adapter-redis": "workspace:*"
+  }
+}
