@@ -290,7 +290,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 
 <main id="main">
   <div class="wrap hero">
-    <p class="status-pill">v0.4 · engine, CLI, SDK and MCP server, built from source · not on npm yet</p>
+    <p class="status-pill">v0.5 · engine, CLI, SDK, MCP server and source analyzer, built from source · not on npm yet</p>
     <h1>Catch expired resources before your workflow needs them.</h1>
     <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
     <div class="cta">
@@ -450,7 +450,7 @@ bun run build      # builds the core library and the CLI</code></pre>
     available 30m · required 40m · deficit 10m
 
 Result: VIOLATION · 1 violation(s), 0 unknown, 1 requirement(s) checked · exit 1</code></pre>
-          <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code> and <code>explain</code>; see the <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>.</p>
+          <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code>, <code>explain</code>, and <code>analyze</code>, which extracts presigned-URL, JWT, Redis and queue timings from your TypeScript sources; see the <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>.</p>
         </div>
         <div class="qs-step">
           <h3>3. Or call the library</h3>
@@ -532,12 +532,13 @@ const report = validateWorkflow(
   <section id="roadmap">
     <div class="wrap">
       <h2>Roadmap</h2>
+      <p class="muted">Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 32&nbsp;ms, 10&nbsp;000 resources about 1.3&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="https://github.com/sribalaji205/expirygraph/blob/main/benchmarks/RESULTS.md">Method, environment and variance</a>.</p>
       <ol class="roadmap">
         <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
         <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
         <li><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag">built, not released</span></h3><p>Live validation and resource adapters.</p></div></li>
-        <li class="now"><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag">built, not released</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
-        <li><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag planned">planned</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
+        <li><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag">built, not released</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
+        <li class="now"><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag">built, not released</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
         <li class="stable"><span class="ver">v1.0</span><div><h3>Stable open-source release <span class="tag planned">planned</span></h3><p>Validated integrations and documented public APIs.</p></div></li>
       </ol>
     </div>
