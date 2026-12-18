@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@expirygraph/core": ["../../packages/core/src/index.ts"],
+      "@expirygraph/sdk": ["../../packages/sdk/src/index.ts"],
+      "@expirygraph/mcp-server": ["../../packages/mcp-server/src/index.ts"]
+    }
+  },
+  "include": ["*.ts"]
+}

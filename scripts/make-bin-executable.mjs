@@ -1,5 +1,7 @@
 // tsc does not set the executable bit; npm sets it on install, but local
-// runs of packages/cli/dist/bin.js need it too.
+// runs of the built bins (CLI and MCP server) need it too.
 import { chmodSync } from "node:fs";
 
-chmodSync(new URL("../packages/cli/dist/bin.js", import.meta.url), 0o755);
+for (const pkg of ["cli", "mcp-server"]) {
+  chmodSync(new URL(`../packages/${pkg}/dist/bin.js`, import.meta.url), 0o755);
+}

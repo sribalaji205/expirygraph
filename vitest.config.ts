@@ -12,6 +12,7 @@ export default defineConfig({
       "@expirygraph/adapter-aws": src("adapter-aws"),
       "@expirygraph/adapter-jwt": src("adapter-jwt"),
       "@expirygraph/adapter-redis": src("adapter-redis"),
+      "@expirygraph/mcp-server": src("mcp-server"),
     },
   },
   test: {

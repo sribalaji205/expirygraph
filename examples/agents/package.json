@@ -1,0 +1,16 @@
+{
+  "name": "@expirygraph/example-agents",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "a": "node a-expiring-resource.ts",
+    "b": "node b-checkpoint-resume.ts",
+    "c": "node c-human-approval.ts",
+    "d": "node d-multi-agent.ts"
+  },
+  "dependencies": {
+    "@expirygraph/mcp-server": "workspace:*",
+    "@expirygraph/sdk": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

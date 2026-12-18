@@ -1,8 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { loadMcpServer } from "../src/mcp.js";
 import { VERSION } from "../src/version.js";
-import { cli, NOW, ROOT, tempDir, UNKNOWN_YAML, videoJson, withFile } from "./helpers.js";
+import { cli, NOW, NOW_MS, ROOT, tempDir, UNKNOWN_YAML, videoJson, withFile } from "./helpers.js";
 
 const ESC = "\u001b[";
 
@@ -431,9 +432,32 @@ describe("simulate", () => {
 });
 
 describe("mcp", () => {
-  it("is not available yet and exits 2", async () => {
+  it("starts the MCP server and passes --now through", async () => {
+    const calls: { now?: number }[] = [];
+    const r = await cli(["mcp", "--now", NOW], {
+      startMcp: async (o) => {
+        calls.push(o);
+      },
+    });
+    expect(r.code).toBe(0);
+    expect(calls).toEqual([{ now: NOW_MS }]);
+    expect(r.out).toBe("");
+  });
+
+  it("exits 2 with an install hint when the server package is not available", async () => {
     const r = await cli(["mcp"]);
     expect(r.code).toBe(2);
-    expect(r.err).toContain("v0.4");
+    expect(r.err).toContain("@expirygraph/mcp-server");
+  });
+
+  it("rejects an invalid --now with exit 2", async () => {
+    const r = await cli(["mcp", "--now", "soon"], { startMcp: async () => {} });
+    expect(r.code).toBe(2);
+  });
+
+  it("loads the server package lazily", async () => {
+    const mod = await loadMcpServer();
+    expect(typeof mod.serveStdio).toBe("function");
+    expect(typeof mod.createExpiryGraphServer).toBe("function");
   });
 });

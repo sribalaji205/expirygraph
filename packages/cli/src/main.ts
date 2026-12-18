@@ -13,6 +13,7 @@ import { Command, CommanderError, Option } from "commander";
 import { ConfigError, loadConfigFile } from "./config.js";
 import { analyzeWorkflowDocument, type ConfigDocument, classifyDocument, evaluateDocument } from "./evaluate.js";
 import { mermaidGraph } from "./graph.js";
+import { McpUnavailableError, startMcpServer } from "./mcp.js";
 import { EXIT, exitCodeFor, jsonReport, textReport } from "./report.js";
 import { buildSimulation, simulationJson, simulationText } from "./simulate.js";
 import { colorEnabled, createStyle, type Style, table } from "./style.js";
@@ -29,6 +30,8 @@ export interface CliIO {
   readonly cwd: string;
   /** Current time in epoch milliseconds, used when --now is not given. */
   readonly now: () => number;
+  /** Starts the MCP server over stdio (`expirygraph mcp`); absent when it is not available. */
+  readonly startMcp?: (options: { readonly now?: number }) => Promise<void>;
 }
 
 export function processIO(): CliIO {
@@ -39,6 +42,7 @@ export function processIO(): CliIO {
     env: process.env,
     cwd: process.cwd(),
     now: () => Date.now(),
+    startMcp: startMcpServer,
   };
 }
 
@@ -230,14 +234,26 @@ function buildProgram(io: CliIO, setCode: (code: number) => void, styleRef: { st
 
   program
     .command("mcp")
-    .description("start the MCP server (planned for v0.4)")
-    .action(() =>
-      guard(() => {
-        styleFor(globals());
-        io.stderr("The ExpiryGraph MCP server is planned for v0.4 and is not available in this version.\n");
-        return EXIT.ERROR;
-      }),
-    );
+    .description("serve the MCP tools over stdio for AI agents (needs @expirygraph/mcp-server)")
+    .option("--now <timestamp>", "pin the server clock to this ISO-8601 instant (tests, reproducible examples)")
+    .action(async (opts: { now?: string }) => {
+      styleFor(globals());
+      try {
+        const now = opts.now !== undefined ? resolveNow(io, opts.now) : undefined;
+        if (!io.startMcp) throw new McpUnavailableError();
+        await io.startMcp(now !== undefined ? { now } : {});
+        setCode(EXIT.PASS);
+      } catch (error) {
+        if (error instanceof McpUnavailableError) {
+          io.stderr(
+            "The MCP server is in the @expirygraph/mcp-server package. Install it next to the CLI, or run expirygraph-mcp.\n",
+          );
+          setCode(EXIT.ERROR);
+          return;
+        }
+        setCode(reportError(io, styleRef.style, error));
+      }
+    });
 
   return program;
 }

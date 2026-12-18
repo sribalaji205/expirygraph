@@ -20,6 +20,8 @@ export interface RunOptions {
   readonly cwd?: string;
   readonly env?: Record<string, string | undefined>;
   readonly isTTY?: boolean;
+  /** Stand-in for starting the MCP server; omitted means it is not available. */
+  readonly startMcp?: CliIO["startMcp"];
 }
 
 /** Runs the CLI in-process with captured output and a fixed clock. */
@@ -37,6 +39,7 @@ export async function cli(args: readonly string[], opts: RunOptions = {}): Promi
     env: opts.env ?? {},
     cwd: opts.cwd ?? ROOT,
     now: () => NOW_MS,
+    ...(opts.startMcp ? { startMcp: opts.startMcp } : {}),
   };
   const code = await main(args, io);
   return { code, out, err };

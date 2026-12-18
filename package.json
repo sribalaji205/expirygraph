@@ -5,21 +5,22 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "examples/sdk-worker"
+    "examples/sdk-worker",
+    "examples/agents"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/sdk/tsconfig.json --noEmit && tsc -p packages/adapter-aws/tsconfig.json --noEmit && tsc -p packages/adapter-jwt/tsconfig.json --noEmit && tsc -p packages/adapter-redis/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p examples/sdk-worker/tsconfig.json --noEmit",
-    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/sdk/tsconfig.build.json && tsc -p packages/adapter-aws/tsconfig.build.json && tsc -p packages/adapter-jwt/tsconfig.build.json && tsc -p packages/adapter-redis/tsconfig.build.json && tsc -p packages/cli/tsconfig.build.json && node scripts/make-bin-executable.mjs",
+    "typecheck": "tsc -p packages/core/tsconfig.json --noEmit && tsc -p packages/sdk/tsconfig.json --noEmit && tsc -p packages/adapter-aws/tsconfig.json --noEmit && tsc -p packages/adapter-jwt/tsconfig.json --noEmit && tsc -p packages/adapter-redis/tsconfig.json --noEmit && tsc -p packages/cli/tsconfig.json --noEmit && tsc -p packages/mcp-server/tsconfig.json --noEmit && tsc -p examples/sdk-worker/tsconfig.json --noEmit && tsc -p examples/agents/tsconfig.json --noEmit",
+    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/sdk/tsconfig.build.json && tsc -p packages/adapter-aws/tsconfig.build.json && tsc -p packages/adapter-jwt/tsconfig.build.json && tsc -p packages/adapter-redis/tsconfig.build.json && tsc -p packages/mcp-server/tsconfig.build.json && tsc -p packages/cli/tsconfig.build.json && node scripts/make-bin-executable.mjs",
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "licenses": "node scripts/check-licenses.mjs",
     "verify": "bun run typecheck && bun run lint && bun run test && bun run licenses",
-    "smoke": "node scripts/smoke-dist.mjs && node scripts/smoke-cli.mjs && node scripts/smoke-sdk.mjs"
+    "smoke": "node scripts/smoke-dist.mjs && node scripts/smoke-cli.mjs && node scripts/smoke-sdk.mjs && node scripts/smoke-mcp.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
