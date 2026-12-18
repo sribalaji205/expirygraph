@@ -147,7 +147,8 @@ header.top {
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
 .brand svg { flex: none; }
-.top-links { display: flex; align-items: center; gap: 8px; }
+.top-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+@media (max-width: 480px) { .top-links .wide { display: none; } .top-links .btn { padding: 8px 12px; } }
 .btn {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -175,6 +176,11 @@ p { margin: 0 0 12px; }
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
 }
 .card p { margin: 0; color: var(--muted); font-size: 15px; }
+.inside { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.inside > .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.inside > .card pre { margin: 0; padding: 12px; }
+.inside > .card .more { margin-top: auto; font-size: 14px; font-weight: 600; }
+.ci-line { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
 .examples { margin: 0; padding-left: 20px; }
 .examples li { margin: 4px 0; }
 
@@ -284,19 +290,21 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
   </a>
   <nav class="top-links" aria-label="Primary">
     <button class="btn" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
-    <a class="btn" href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a>
+    <a class="btn" href="https://github.com/sribalaji205/expirygraph/tree/main/docs">Docs</a>
+    <a class="btn" href="https://github.com/sribalaji205/expirygraph" aria-label="Source on GitHub"><span class="wide">Source on </span>GitHub</a>
   </nav>
 </header>
 
 <main id="main">
   <div class="wrap hero">
-    <p class="status-pill">v0.5 · engine, CLI, SDK, MCP server and source analyzer, built from source · not on npm yet</p>
+    <p class="status-pill">v0.5 · engine, CLI, SDK, MCP server and source analyzer, built from source · npm release pending</p>
     <h1>Catch expired resources before your workflow needs them.</h1>
     <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
     <div class="cta">
       <a class="btn primary" href="#quick-start">Read the quick start</a>
       <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
     </div>
+    <p class="ci-line">Every push runs typecheck, lint, 328 tests, a dependency license check, the build and smoke tests in CI: <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">see the latest CI runs</a>.</p>
   </div>
 
   <section id="problem">
@@ -399,6 +407,45 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
     </div>
   </section>
 
+  <section id="inside">
+    <div class="wrap">
+      <h2>What's inside</h2>
+      <p class="muted">Five parts that share one deterministic engine. Each runs locally with no API key, cloud account or network access.</p>
+      <div class="inside">
+        <article class="card">
+          <h3>Core engine</h3>
+          <p>Effective expiry through dependencies, sequential, parallel and conditional timing, four consumption modes and rules EG001–EG010. Returns VALID, VIOLATION or UNKNOWN.</p>
+<pre><code>validateWorkflow(model)</code></pre>
+          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture and model</a>
+        </article>
+        <article class="card">
+          <h3>Command-line tool</h3>
+          <p>Checks YAML or JSON configs before deployment, with exit codes for CI and JSON or Mermaid output.</p>
+<pre><code>expirygraph check app.yaml</code></pre>
+          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>
+        </article>
+        <article class="card">
+          <h3>Runtime SDK and adapters</h3>
+          <p>Validates live operations, caches verdicts and refreshes through your callbacks. Adapters read lifetimes from S3 presigned URLs, AWS credentials, JWTs and Redis TTLs without keeping the secret.</p>
+<pre><code>graph.validateWorkflow(workflow)</code></pre>
+          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/sdk.md">SDK guide</a> <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/adapters.md">Adapters</a>
+        </article>
+        <article class="card">
+          <h3>MCP server for AI agents</h3>
+          <p>Nine stdio tools that let an agent check a resource before it acts or resumes a checkpoint. Raw tokens and signed URLs are refused.</p>
+<pre><code>expirygraph mcp</code></pre>
+          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/mcp.md">MCP server reference</a>
+        </article>
+        <article class="card">
+          <h3>TypeScript source analyzer</h3>
+          <p>Finds lifetimes in source for eight documented patterns, marks each fact explicit or inferred, and reports dynamic values as UNKNOWN.</p>
+<pre><code>expirygraph analyze src/</code></pre>
+          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/analyzer.md">Analyzer patterns</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="semantics">
     <div class="wrap">
       <h2>When a resource must be valid</h2>
@@ -427,7 +474,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
   <section id="quick-start">
     <div class="wrap">
       <h2>Quick start (from source)</h2>
-      <p class="muted">The core library and the command-line tool are built from the repository. Nothing is published to npm yet.</p>
+      <p class="muted">Every package is built from the repository. Nothing is published to npm yet; the release is pending the maintainer's approval.</p>
       <div class="qs">
         <div class="qs-step">
           <h3>1. Build and test</h3>
@@ -435,7 +482,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 cd expirygraph
 bun install
 bun run verify     # typecheck, lint, tests, license check
-bun run build      # builds the core library and the CLI</code></pre>
+bun run build      # builds every package</code></pre>
         </div>
         <div class="qs-step">
           <h3>2. Check the example with the CLI</h3>
@@ -506,6 +553,31 @@ const report = validateWorkflow(
     </div>
   </section>
 
+  <section id="agents">
+    <div class="wrap">
+      <h2>Use with AI agents</h2>
+      <p class="muted">Build the repository, then point an MCP client at the local server. It speaks stdio only, keeps state in memory for one session and makes no network requests. Replace the path with the absolute path of your clone.</p>
+      <div class="qs">
+        <div class="qs-step">
+          <h3>Claude Desktop (claude_desktop_config.json)</h3>
+<pre><code>{
+  "mcpServers": {
+    "expirygraph": {
+      "command": "node",
+      "args": ["/absolute/path/to/expirygraph/packages/mcp-server/dist/bin.js"]
+    }
+  }
+}</code></pre>
+        </div>
+        <div class="qs-step">
+          <h3>Claude Code</h3>
+<pre><code>claude mcp add expirygraph -- node /absolute/path/to/expirygraph/packages/mcp-server/dist/bin.js</code></pre>
+          <p class="muted">Tools: register_resource, update_resource, list_resources, check_resource, validate_operation, validate_workflow, validate_checkpoint, recommend_refresh and explain_violation. There are no tools that refresh or rotate credentials. <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/mcp.md">Limits, error codes and security notes</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="rules">
     <div class="wrap">
       <h2>Validation rules</h2>
@@ -534,12 +606,12 @@ const report = validateWorkflow(
       <h2>Roadmap</h2>
       <p class="muted">Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 24&nbsp;ms, 10&nbsp;000 resources about 0.25&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="https://github.com/sribalaji205/expirygraph/blob/main/benchmarks/RESULTS.md">Method, environment and variance</a>.</p>
       <ol class="roadmap">
-        <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
+        <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built, not released</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
         <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
         <li><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag">built, not released</span></h3><p>Live validation and resource adapters.</p></div></li>
         <li><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag">built, not released</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
         <li class="now"><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag">built, not released</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
-        <li class="stable"><span class="ver">v1.0</span><div><h3>Stable open-source release <span class="tag planned">planned</span></h3><p>Validated integrations and documented public APIs.</p></div></li>
+        <li class="stable"><span class="ver">v1.0</span><div><h3>Stable open-source release <span class="tag planned">planned</span></h3><p>Validated integrations and documented public APIs. The npm release is pending the maintainer's approval.</p></div></li>
       </ol>
     </div>
   </section>
@@ -548,7 +620,7 @@ const report = validateWorkflow(
 <footer>
   <div class="wrap">
     <span>ExpiryGraph · open source under Apache-2.0</span>
-    <span><a href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture notes</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/LICENSE">Apache-2.0 license</a></span>
+    <span><a href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a> · <a href="https://github.com/sribalaji205/expirygraph/tree/main/docs">Docs</a> · <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">CI</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture notes</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/LICENSE">Apache-2.0 license</a></span>
   </div>
 </footer>
 
