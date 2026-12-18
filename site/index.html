@@ -290,7 +290,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
   </a>
   <nav class="top-links" aria-label="Primary">
     <button class="btn" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
-    <a class="btn" href="https://github.com/sribalaji205/expirygraph/tree/main/docs">Docs</a>
+    <a class="btn" href="docs/">Docs</a>
     <a class="btn" href="https://github.com/sribalaji205/expirygraph" aria-label="Source on GitHub"><span class="wide">Source on </span>GitHub</a>
   </nav>
 </header>
@@ -301,7 +301,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
     <h1>Catch expired resources before your workflow needs them.</h1>
     <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
     <div class="cta">
-      <a class="btn primary" href="#quick-start">Read the quick start</a>
+      <a class="btn primary" href="docs/getting-started">Get started</a>
+      <a class="btn" href="docs/">Read the docs</a>
       <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
     </div>
     <p class="ci-line">Every push runs typecheck, lint, 328 tests, a dependency license check, the build and smoke tests in CI: <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">see the latest CI runs</a>.</p>
@@ -416,31 +417,31 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
           <h3>Core engine</h3>
           <p>Effective expiry through dependencies, sequential, parallel and conditional timing, four consumption modes and rules EG001–EG010. Returns VALID, VIOLATION or UNKNOWN.</p>
 <pre><code>validateWorkflow(model)</code></pre>
-          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture and model</a>
+          <a class="more" href="docs/architecture">Architecture and model</a>
         </article>
         <article class="card">
           <h3>Command-line tool</h3>
           <p>Checks YAML or JSON configs before deployment, with exit codes for CI and JSON or Mermaid output.</p>
 <pre><code>expirygraph check app.yaml</code></pre>
-          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>
+          <a class="more" href="docs/cli">CLI reference</a>
         </article>
         <article class="card">
           <h3>Runtime SDK and adapters</h3>
           <p>Validates live operations, caches verdicts and refreshes through your callbacks. Adapters read lifetimes from S3 presigned URLs, AWS credentials, JWTs and Redis TTLs without keeping the secret.</p>
 <pre><code>graph.validateWorkflow(workflow)</code></pre>
-          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/sdk.md">SDK guide</a> <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/adapters.md">Adapters</a>
+          <a class="more" href="docs/sdk">SDK guide</a> <a class="more" href="docs/adapters">Adapters</a>
         </article>
         <article class="card">
           <h3>MCP server for AI agents</h3>
           <p>Nine stdio tools that let an agent check a resource before it acts or resumes a checkpoint. Raw tokens and signed URLs are refused.</p>
 <pre><code>expirygraph mcp</code></pre>
-          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/mcp.md">MCP server reference</a>
+          <a class="more" href="docs/mcp">MCP server reference</a>
         </article>
         <article class="card">
           <h3>TypeScript source analyzer</h3>
           <p>Finds lifetimes in source for eight documented patterns, marks each fact explicit or inferred, and reports dynamic values as UNKNOWN.</p>
 <pre><code>expirygraph analyze src/</code></pre>
-          <a class="more" href="https://github.com/sribalaji205/expirygraph/blob/main/docs/analyzer.md">Analyzer patterns</a>
+          <a class="more" href="docs/analyzer">Analyzer patterns</a>
         </article>
       </div>
     </div>
@@ -497,7 +498,7 @@ bun run build      # builds every package</code></pre>
     available 30m · required 40m · deficit 10m
 
 Result: VIOLATION · 1 violation(s), 0 unknown, 1 requirement(s) checked · exit 1</code></pre>
-          <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code>, <code>explain</code>, and <code>analyze</code>, which extracts presigned-URL, JWT, Redis and queue timings from your TypeScript sources; see the <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/cli.md">CLI reference</a>.</p>
+          <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code>, <code>explain</code>, and <code>analyze</code>, which extracts presigned-URL, JWT, Redis and queue timings from your TypeScript sources; see the <a href="docs/cli">CLI reference</a>.</p>
         </div>
         <div class="qs-step">
           <h3>3. Or call the library</h3>
@@ -572,7 +573,7 @@ const report = validateWorkflow(
         <div class="qs-step">
           <h3>Claude Code</h3>
 <pre><code>claude mcp add expirygraph -- node /absolute/path/to/expirygraph/packages/mcp-server/dist/bin.js</code></pre>
-          <p class="muted">Tools: register_resource, update_resource, list_resources, check_resource, validate_operation, validate_workflow, validate_checkpoint, recommend_refresh and explain_violation. There are no tools that refresh or rotate credentials. <a href="https://github.com/sribalaji205/expirygraph/blob/main/docs/mcp.md">Limits, error codes and security notes</a>.</p>
+          <p class="muted">Tools: register_resource, update_resource, list_resources, check_resource, validate_operation, validate_workflow, validate_checkpoint, recommend_refresh and explain_violation. There are no tools that refresh or rotate credentials. <a href="docs/mcp">Limits, error codes and security notes</a>.</p>
         </div>
       </div>
     </div>
@@ -604,7 +605,7 @@ const report = validateWorkflow(
   <section id="roadmap">
     <div class="wrap">
       <h2>Roadmap</h2>
-      <p class="muted">Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 24&nbsp;ms, 10&nbsp;000 resources about 0.25&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="https://github.com/sribalaji205/expirygraph/blob/main/benchmarks/RESULTS.md">Method, environment and variance</a>.</p>
+      <p class="muted">Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 24&nbsp;ms, 10&nbsp;000 resources about 0.25&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="docs/benchmarks">Method, environment and variance</a>.</p>
       <ol class="roadmap">
         <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built, not released</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
         <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
@@ -620,7 +621,7 @@ const report = validateWorkflow(
 <footer>
   <div class="wrap">
     <span>ExpiryGraph · open source under Apache-2.0</span>
-    <span><a href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a> · <a href="https://github.com/sribalaji205/expirygraph/tree/main/docs">Docs</a> · <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">CI</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/ARCHITECTURE.md">Architecture notes</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/SECURITY.md">Security policy</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/LICENSE">Apache-2.0 license</a></span>
+    <span><a href="https://github.com/sribalaji205/expirygraph">Source on GitHub</a> · <a href="docs/">Docs</a> · <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">CI</a> · <a href="docs/architecture">Architecture notes</a> · <a href="docs/security">Security policy</a> · <a href="https://github.com/sribalaji205/expirygraph/blob/main/LICENSE">Apache-2.0 license</a></span>
   </div>
 </footer>
 

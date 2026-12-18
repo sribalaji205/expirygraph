@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://sribalaji205.github.io/expirygraph/</loc>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://sribalaji205.github.io/expirygraph/sitemap-pages.xml</loc>
     <lastmod>2026-12-18</lastmod>
-  </url>
-</urlset>
+  </sitemap>
+  <sitemap>
+    <loc>https://sribalaji205.github.io/expirygraph/docs/sitemap.xml</loc>
+    <lastmod>2026-12-18</lastmod>
+  </sitemap>
+</sitemapindex>
