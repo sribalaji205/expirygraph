@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "docs/**"
+      - "ARCHITECTURE.md"
+      - "SECURITY.md"
+      - "benchmarks/RESULTS.md"
+      - "package.json"
+      - "bun.lock"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -20,14 +26,30 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install (frozen lockfile)
+        run: bun install --frozen-lockfile
+      - name: Build the docs site
+        run: bun run docs:build
+      - name: Assemble the site (landing page at the root, docs under docs/)
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+          cp -R docs/.vitepress/dist _site/docs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

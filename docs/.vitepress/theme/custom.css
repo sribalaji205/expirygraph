@@ -1,0 +1,28 @@
+/* Brand colours shared with the landing page (site/index.html). Contrast of
+   --vp-c-brand-1 on the page background meets WCAG AA in both themes. */
+:root {
+  --vp-c-brand-1: #b23a0a;
+  --vp-c-brand-2: #9a3208;
+  --vp-c-brand-3: #b23a0a;
+  --vp-c-brand-soft: #fde8dc;
+  --vp-button-brand-bg: #b23a0a;
+  --vp-button-brand-hover-bg: #9a3208;
+  --vp-button-brand-active-bg: #842b07;
+}
+
+.dark {
+  --vp-c-brand-1: #ff8a50;
+  --vp-c-brand-2: #ffa173;
+  --vp-c-brand-3: #e0703a;
+  --vp-c-brand-soft: #3a2317;
+  --vp-button-brand-text: #1b1b19;
+  --vp-button-brand-bg: #ff8a50;
+  --vp-button-brand-hover-bg: #ffa173;
+  --vp-button-brand-active-bg: #e0703a;
+}
+
+/* Code-block language badges (sh, yaml, ...) use the body text-2 colour so they
+   meet WCAG AA contrast on the code background. */
+:root {
+  --vp-code-lang-color: var(--vp-c-text-2);
+}

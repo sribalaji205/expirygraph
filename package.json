@@ -23,7 +23,10 @@
     "verify": "bun run typecheck && bun run lint && bun run test && bun run licenses",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "smoke": "node scripts/smoke-dist.mjs && node scripts/smoke-cli.mjs && node scripts/smoke-sdk.mjs && node scripts/smoke-mcp.mjs && node scripts/smoke-analyze.mjs"
+    "smoke": "node scripts/smoke-dist.mjs && node scripts/smoke-cli.mjs && node scripts/smoke-sdk.mjs && node scripts/smoke-mcp.mjs && node scripts/smoke-analyze.mjs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
@@ -32,6 +35,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "fast-check": "5.0.1",
     "typescript": "7.0.2",
+    "vitepress": "1.6.4",
     "vitest": "5.1.2"
   }
 }
