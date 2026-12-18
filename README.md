@@ -14,9 +14,9 @@ may need a resource **after that resource has expired**.
 It runs locally, needs no LLM, API key, cloud account or database, and makes no
 network requests.
 
-> **Status: v0.1 core engine and v0.2 CLI, built from source.** The runtime
-> SDK, adapters and MCP server are planned (see [Roadmap](#roadmap)) and do not
-> exist yet. Nothing is published to npm yet.
+> **Status: core engine, CLI, runtime SDK, adapters and MCP server, built from
+> source (v0.1–v0.4).** The TypeScript analyzer is planned (see
+> [Roadmap](#roadmap)). Nothing is published to npm yet.
 
 ---
 
@@ -181,7 +181,7 @@ Raise the credential TTL to `90m` and the verdict becomes `VALID`.
 | `expirygraph graph <file> --format mermaid` | Mermaid diagram of resources, operations and requirements, violations highlighted. |
 | `expirygraph explain [rule]` | Describe a rule (`EG003` or `DEPENDENCY_EXPIRES_EARLIER`), or list all. |
 | `expirygraph simulate <file>` | Timeline: operation windows, resource expiries, where each requirement lands. |
-| `expirygraph mcp` | Planned for v0.4; exits 2 for now. |
+| `expirygraph mcp` | Serve the MCP tools over stdio (needs `@expirygraph/mcp-server`; see below). |
 
 Exit codes: **0** passed · **1** confirmed violations · **2** invalid input or
 error · **3** inconclusive (`UNKNOWN`). `UNKNOWN` fails by default because
@@ -232,6 +232,41 @@ Adapters return `UNKNOWN` when metadata cannot be obtained or trusted (a URL
 signed with temporary credentials but no linked credential, a JWT without
 `exp`, a missing Redis key). Details: [docs/adapters.md](docs/adapters.md).
 
+## MCP server (v0.4)
+
+A local stdio [MCP](https://modelcontextprotocol.io) server, built on the
+official MCP TypeScript SDK, so agents can check lifetimes before they act.
+
+```json
+{
+  "mcpServers": {
+    "expirygraph": {
+      "command": "node",
+      "args": ["/absolute/path/to/expirygraph/packages/mcp-server/dist/bin.js"]
+    }
+  }
+}
+```
+
+Tools: `register_resource`, `update_resource`, `list_resources`,
+`check_resource`, `validate_operation`, `validate_workflow`,
+`validate_checkpoint`, `recommend_refresh`, `explain_violation`. Results are
+structured (`verdict`, `resourceId`, `availableLifetimeMs`,
+`requiredLifetimeMs`, `deficitMs`, `recommendation`, findings); errors carry
+stable codes (`INVALID_INPUT`, `SECRET_REFUSED`, `LIMIT_EXCEEDED`, `NOT_FOUND`,
+`INTERNAL_ERROR`).
+
+- One in-memory graph per process, with resource, graph and request-size
+  limits.
+- Lifetime metadata only: tokens, keys, signed URLs and URLs with query strings
+  are refused and never echoed.
+- No command execution, no network, and no refresh or rotation:
+  `recommend_refresh` only recommends.
+- Diagnostics on stderr only, without request data.
+
+Reference, Claude Code setup and limits: [docs/mcp.md](docs/mcp.md). Agent
+scenarios A–D (A over MCP stdio): [examples/agents](examples/agents).
+
 ## Core API (v0.1)
 
 | Function / class | Purpose |
@@ -279,12 +314,15 @@ Full model: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Architecture
 
 ```
-  built                                  ┌────────── planned ──────────┐
-  CLI (v0.2)     SDK + adapters (v0.3)   MCP server (v0.4)   analyzer (v0.5)
-       │                │                      │                   │
-       └────────────────┴──────────┬───────────┴───────────────────┘
-                                   ▼
-                       @expirygraph/core (v0.1)
+  built (from source)                                       planned
+  CLI (v0.2)        MCP server (v0.4)                       analyzer (v0.5)
+      │                    │ uses
+      │                    ▼
+      │           SDK + adapters (v0.3)
+      │                    │                                      │
+      └────────────────────┼──────────────────────────────────────┘
+                           ▼
+               @expirygraph/core (v0.1)
    zod schemas → limits → structural checks → effective expiry → timeline
                 → requirement checks → rules → de-duplicated findings
                   (no I/O, no timers, injected clock, depends on zod only)
@@ -324,7 +362,7 @@ See [SECURITY.md](SECURITY.md) and the threat model in
 | v0.1 | **Temporal validation engine**: resource dependency graphs and deterministic constraints | Done |
 | v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Built from source, not released |
 | v0.3 | **Runtime SDK**: live validation and resource adapters | Built from source, not released |
-| v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Planned |
+| v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Built from source, not released |
 | v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Planned |
 | v1.0 | **Stable open-source release**: validated integrations and documented public APIs | Planned |
 

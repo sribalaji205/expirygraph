@@ -10,7 +10,7 @@ correctness problem.
 | 1 | Domain contracts, duration/timestamp utilities, resource registry, temporal graph engine, rules EG001–EG010, tests | v0.1 Temporal validation engine | **Done** (see "Phase 1 result" below) |
 | 2 | CLI (`init`, `check`, `graph --format mermaid`, `explain`, `simulate`, `mcp`), YAML/JSON config, structured reports, exit codes 0/1/2/3, example workflows | v0.2 Developer CLI | **Done, not released** (see "Phase 2 result" below) |
 | 3 | Runtime SDK (registry lifecycle, events, cached verdicts, bounded refresh callbacks), generic / AWS / JWT / Redis metadata adapters, checkpoint validation API | v0.3 Runtime SDK | **Done, not released** (see "Phase 3 result" below) |
-| 4 | MCP server (stdio), agent examples A–D, local integration tests | v0.4 AI agent MCP server | Not started |
+| 4 | MCP server (stdio), agent examples A–D, local integration tests | v0.4 AI agent MCP server | **Done, not released** (see "Phase 4 result" below) |
 | 5 | TypeScript pattern analyzer, GitHub Actions integration, benchmarks (100 / 1 000 / 10 000 resources), VitePress docs | v0.5 Automatic discovery | Not started |
 | — | Validated integrations, documented public APIs, stability guarantees | v1.0 Stable open-source release | Not started |
 
@@ -123,7 +123,7 @@ Commander 15.1.0 (MIT) and yaml 2.9.1 (ISC). Reference: [cli.md](cli.md).
 - **Examples:** `examples/` has four scenarios, each with `unsafe.yaml`
   (exit 1) and `safe.yaml` (exit 0); READMEs show real output.
 
-Checks, all on the devbox in a container with `--network none` (Node
+Checks, all on a Linux x86-64 machine in a container with `--network none` (Node
 24.22.3, Bun 1.4.5 for install only):
 
 | Check | Command | Result |
@@ -170,7 +170,7 @@ New packages: `@expirygraph/sdk`, `@expirygraph/adapter-aws`,
 `examples/sdk-worker`. Core gained only the adapter contract (types and two
 helpers, `packages/core/src/adapters.ts`); no core behaviour changed.
 
-All checks ran on the devbox in a throwaway `node:24.22.3-bookworm-slim`
+All checks ran on a Linux x86-64 machine in a throwaway `node:24.22.3-bookworm-slim`
 container with `--network none` (network only for `bun@1.4.5 install`):
 
 | Check | Command | Result |
@@ -221,4 +221,70 @@ container with `--network none` (network only for `bun@1.4.5 install`):
 - JWT `nbf` is recorded but not modelled; JWE tokens are `UNKNOWN`.
 - SigV4A (`AWS4-ECDSA-P256-SHA256`) presigned URLs are `UNKNOWN`.
 - Not published to npm.
+
+## Phase 4 result (18 Dec 2026)
+
+New: `@expirygraph/mcp-server` (bin `expirygraph-mcp`) on the official MCP
+TypeScript SDK 1.32.2, the CLI's `expirygraph mcp` command (lazy import), the
+agent examples in `examples/agents` (A–D) and `scripts/smoke-mcp.mjs`.
+Reference: [mcp.md](mcp.md).
+
+All checks ran on a Linux x86-64 machine in a throwaway `node:24.22.3-bookworm-slim`
+container with `--network none` (network only for `bun@1.4.5 install`):
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `tsc --noEmit` for every package, both examples (TS 7.0.2) | 0 errors |
+| Lint and format | `biome check .` | 123 files, no errors |
+| Tests | `vitest run` | 17 files, 292 passed (core 128, CLI 57, SDK 40, AWS 15, JWT 13, Redis 5, MCP server 34), 0 failed |
+| Coverage | `vitest run --coverage` | 94.5% statements, 85.18% branches, 96% functions, 95.71% lines |
+| Licenses | `node scripts/check-licenses.mjs` | 148 packages, passed (MIT 127, ISC 9, BSD-3 3, BSD-2 1, Apache-2.0 4, MIT OR Apache-2.0 2); only the existing `lightningcss` test-tool exception |
+| Build | all packages in dependency order | OK |
+| Smoke | `smoke-dist.mjs`, `smoke-cli.mjs` (9/9), `smoke-sdk.mjs` (5/5), `smoke-mcp.mjs` (17/17) under plain Node | all pass |
+| Lockfile | `bun install --frozen-lockfile` | no changes |
+
+`smoke-mcp.mjs` drives the built server with raw JSON-RPC over real stdio
+(initialize, nine tools listed, the spec §10 workflow → `VIOLATION` EG003 with a
+10-minute deficit, a signed URL refused with `SECRET_REFUSED` and not stored or
+echoed, stderr holding only diagnostics, exit 0 on stdin close, an oversized
+message refused), checks `expirygraph mcp` through the built CLI, and runs the
+four agent examples (each `VIOLATION` → refresh → `VALID`, no token or URL in
+the output).
+
+### Decisions made in Phase 4
+
+- **MCP SDK dependencies.** The MCP SDK brings 90 transitive packages (an HTTP
+  stack among them, unused by the stdio transport). All have permissive
+  licenses; no new exception was added.
+- **`expirygraph mcp` loads the server lazily.** The CLI imports
+  `@expirygraph/mcp-server` only inside the `mcp` command, so other commands
+  never load the MCP SDK. The server is an optional peer dependency: without it
+  the command prints an install hint and exits 2.
+- **Own tool schemas.** Tool inputs are zod schemas in the server package
+  (strict nested objects, required `semantics` on every requirement). Core
+  validates again when the SDK stores or evaluates anything.
+- **Refuse, don't sanitize.** The SDK sanitizes metadata; the MCP layer refuses
+  any argument that looks like a token, key, signed URL or URL with a query
+  string, or sits under a secret-named metadata key, so an agent learns that it
+  sent a secret. Error messages name the field, never the value.
+- **Smaller session limits** than the library defaults (1 000 resources, 500
+  operations, depth 200), a 256 KiB argument cap and a 1 MiB stdio message cap,
+  because agents call these tools in loops.
+- **`check_resource` boundary.** Needing a resource for exactly its remaining
+  lifetime is a `VIOLATION` with `deficitMs: 0`, matching the engine's rule that
+  a resource is valid only strictly before its expiry.
+- **`recommend_refresh` targets the dependency.** For EG003 it recommends the
+  bounding credential as well as the resource, since refreshing only the URL
+  does not help. It never performs anything (`performed: false`).
+
+### Known limitations (Phase 4)
+
+- Stdio only: no HTTP transport, authentication or multi-client sessions.
+- State is in memory and ends with the process.
+- No refresh or rotation tools by design; the application refreshes and calls
+  `update_resource`.
+- An oversized stdio message makes the transport drop the session; the client
+  must reconnect.
+- Tool outputs have no declared `outputSchema` yet; the structure is documented
+  in mcp.md and covered by tests.
 

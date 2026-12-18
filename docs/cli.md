@@ -22,7 +22,7 @@ Requires Node.js 22.12 or newer (Commander 15's minimum).
 | `expirygraph graph <file> --format mermaid [--now <iso>]` | Prints a Mermaid flowchart: resources and their dependency relations, operations and their ordering, which operation requires which resource under which semantics. Nodes named in VIOLATION findings get a red border, UNKNOWN an amber dashed one, undefined references a grey dashed one. Workflow files only. |
 | `expirygraph explain [rule] [--format text\|json]` | Describes a rule by id (`EG003`) or code (`DEPENDENCY_EXPIRES_EARLIER`, case-insensitive). Without an argument, lists all rules. |
 | `expirygraph simulate <file> [--format text\|json] [--now <iso>]` | Shows the modelled timeline: each operation's earliest/latest start and latest end, each resource's own and effective expiry, and where each requirement lands with its margin. For checkpoint files, requirements are not listed (run `check`). |
-| `expirygraph mcp` | Not available yet: the MCP server is planned for v0.4. Prints a notice and exits 2. |
+| `expirygraph mcp [--now <iso>]` | Serves the MCP tools over stdio for AI agents until the client disconnects (exit 0). The server lives in the optional `@expirygraph/mcp-server` package and is loaded only for this command; without it, prints an install hint and exits 2. See [mcp.md](mcp.md). |
 
 Global options: `-v, --version`, `-h, --help`, `--no-color`.
 
@@ -32,7 +32,7 @@ Global options: `-v, --version`, `-h, --help`, `--no-color`.
 |---|---|
 | 0 | Validation passed (`VALID`), or `UNKNOWN` with `--no-fail-on-unknown`. Also `init`, `graph`, `explain`, `simulate` and help/version on success. |
 | 1 | At least one confirmed violation (`VIOLATION`). |
-| 2 | Invalid input or execution error: unreadable file, parse error, schema error (with the path to the field), limit exceeded, unknown command or option, unknown rule, `mcp`. |
+| 2 | Invalid input or execution error: unreadable file, parse error, schema error (with the path to the field), limit exceeded, unknown command or option, unknown rule, `mcp` without the server package. |
 | 3 | Inconclusive (`UNKNOWN`): some requirement could not be decided, for example a resource without a declared expiry or an operation without a duration bound. |
 
 `UNKNOWN` fails the run by default (exit 3), because missing information is

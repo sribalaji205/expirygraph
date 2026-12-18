@@ -277,7 +277,7 @@ EG002. Structural findings use keys such as `cycle:<ids>` and `missing:<from>:<t
 | `expirygraph` (CLI, `packages/cli`) | core, `commander`, `yaml` | `init`, `check`, `graph`, `explain`, `simulate`, `mcp`. Exit codes 0/1/2/3. Config loading and input limits. See [docs/cli.md](docs/cli.md). | Phase 2 (built) |
 | `@expirygraph/sdk` | core | `ExpiryGraph`: runtime registry, typed events, cached verdicts with time boundaries, bounded refresh callbacks, adapter registration, checkpoint validation, generic explicit-expiry adapter. See [docs/sdk.md](docs/sdk.md). | Phase 3 (built) |
 | `@expirygraph/adapter-aws` / `-jwt` / `-redis` | core | Metadata extraction only (presigned URLs and STS credentials; JWT claims, decoded not verified; Redis PTTL through a supplied client). No secrets stored, no network. See [docs/adapters.md](docs/adapters.md). | Phase 3 (built) |
-| `@expirygraph/mcp-server` | sdk, `@modelcontextprotocol/sdk` | Stdio MCP tools; per-process state, limits. | Phase 4 |
+| `@expirygraph/mcp-server` | sdk, core, `@modelcontextprotocol/sdk`, `zod` | Nine stdio MCP tools over one in-memory `ExpiryGraph` per process; schema-validated inputs, secret refusal, session/graph/request-size limits, stable error codes, stderr-only diagnostics, no refresh tools. The CLI's `mcp` command loads it lazily (optional peer dependency). See [docs/mcp.md](docs/mcp.md). | Phase 4 (built) |
 | `@expirygraph/analyzer-typescript` | core, `ts-morph` | Narrow source-pattern discovery. | Phase 5 |
 
 Packages are created only when they have real code.

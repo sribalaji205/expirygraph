@@ -11,4 +11,9 @@ CLI and checks the exit codes (unsafe → 1, safe → 0).
 | [human-approval](human-approval/) | Approval takes longer than the URL the next step needs | EG002 `INSUFFICIENT_LIFETIME` |
 | [checkpoint-resume](checkpoint-resume/) | Agent resumes with a stale document link | EG009 `STALE_CHECKPOINT_RESOURCE` |
 
-The SDK, MCP and multi-agent examples (spec section 14) come with v0.3 and v0.4.
+Code examples:
+
+| Folder | Shows |
+|---|---|
+| [sdk-worker](sdk-worker/) | Runtime SDK with the AWS adapter: validate, violation, authorized refresh, revalidate |
+| [agents](agents/) | Spec section 14 agent scenarios A–D; A drives the MCP server over stdio |
