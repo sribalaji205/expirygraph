@@ -190,6 +190,48 @@ pass on it. YAML and JSON are supported, colour follows the terminal and
 `NO_COLOR`, and `--now` makes output reproducible. JSON report schema, input
 limits and more: [docs/cli.md](docs/cli.md).
 
+## Runtime SDK (v0.3)
+
+```ts
+import { ExpiryGraph } from "@expirygraph/sdk";
+
+const graph = new ExpiryGraph();
+graph.registerResource({ id: "signing-credential", type: "aws-sts", ttl: "30m" });
+graph.registerResource({ id: "input-video", type: "s3-presigned-url", ttl: "60m", dependencies: ["signing-credential"] });
+
+const { report } = graph.validateOperation(
+  { id: "download", maxDuration: "5m", requiredResources: [{ id: "input-video", semantics: "START_ONLY" }] },
+  { startAt: Date.now() + 40 * 60_000 },
+);
+// report.verdict === "VIOLATION" (EG003: bounded by the 30-minute credential)
+```
+
+- Consumption semantics are required on every requirement; there is no default.
+- Results are cached until a relevant resource changes or the clock reaches the
+  next instant at which the verdict could change (`validUntil`).
+- Typed, synchronous events; custom rules; checkpoint validation.
+- Refresh only through callbacks you register (bounded attempts, timeout),
+  always followed by revalidation. Nothing refreshes by default and the SDK
+  makes no network requests. Refreshing a credential does not rescue a URL
+  signed with the old one.
+- Metadata only: secret-looking ids are refused and metadata is sanitized.
+
+Guide: [docs/sdk.md](docs/sdk.md). Runnable example:
+[examples/sdk-worker](examples/sdk-worker).
+
+## Adapters (v0.3)
+
+| Package | Reads | Never keeps |
+|---|---|---|
+| `@expirygraph/sdk` `explicitExpiryAdapter` | `expiresAt` / `ttl` you state | — |
+| `@expirygraph/adapter-aws` | S3 presigned URLs (SigV4 `X-Amz-Date` + `X-Amz-Expires`, SigV2 `Expires`), STS `Expiration` | URL, host, object key, signature, access keys, session token |
+| `@expirygraph/adapter-jwt` | `exp`, `iat`, `nbf` (decoded, **not verified** unless you pass a verifier) | the token |
+| `@expirygraph/adapter-redis` | `PTTL` through a client you supply | the key |
+
+Adapters return `UNKNOWN` when metadata cannot be obtained or trusted (a URL
+signed with temporary credentials but no linked credential, a JWT without
+`exp`, a missing Redis key). Details: [docs/adapters.md](docs/adapters.md).
+
 ## Core API (v0.1)
 
 | Function / class | Purpose |
@@ -201,6 +243,7 @@ limits and more: [docs/cli.md](docs/cli.md).
 | `parseDuration`, `parseTimestamp`, `fixedClock`, `ManualClock`, `systemClock` | Time utilities. |
 | `Rule`, `BUILTIN_RULES`, `RULE_CATALOG`, `findRule` | Pluggable rules and their metadata. |
 | `sanitizeMetadata`, `redactText`, `looksSecret` | Secret-safe metadata handling. |
+| `ResourceAdapter`, `AdapterResult`, `adapterSuccess`, `adapterUnknown` | Adapter contract (types and helpers only). |
 
 ## Resource expiration semantics
 
@@ -236,7 +279,7 @@ Full model: [ARCHITECTURE.md](ARCHITECTURE.md).
 ## Architecture
 
 ```
-  built          ┌──────────────── planned ────────────────┐
+  built                                  ┌────────── planned ──────────┐
   CLI (v0.2)     SDK + adapters (v0.3)   MCP server (v0.4)   analyzer (v0.5)
        │                │                      │                   │
        └────────────────┴──────────┬───────────┴───────────────────┘
@@ -270,6 +313,9 @@ See [SECURITY.md](SECURITY.md) and the threat model in
   can be pessimistic.
 - Sliding TTLs (reset on access) and refresh-on-use are not modelled yet.
 - Only modelled access instants are checked.
+- The SDK does not cache checkpoint validations; a cached report keeps the
+  numbers from its original evaluation.
+- JWT `nbf` (not-before) is recorded but not modelled.
 
 ## Roadmap
 
@@ -277,7 +323,7 @@ See [SECURITY.md](SECURITY.md) and the threat model in
 |---|---|---|
 | v0.1 | **Temporal validation engine**: resource dependency graphs and deterministic constraints | Done |
 | v0.2 | **Developer CLI**: pre-deployment checks and CI reports | Built from source, not released |
-| v0.3 | **Runtime SDK**: live validation and resource adapters | Planned |
+| v0.3 | **Runtime SDK**: live validation and resource adapters | Built from source, not released |
 | v0.4 | **AI agent MCP server**: resource checks before tool execution and checkpoint restoration | Planned |
 | v0.5 | **Automatic discovery**: extract supported lifetime dependencies from source code | Planned |
 | v1.0 | **Stable open-source release**: validated integrations and documented public APIs | Planned |

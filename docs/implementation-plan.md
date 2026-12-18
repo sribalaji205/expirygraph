@@ -9,7 +9,7 @@ correctness problem.
 |---|---|---|---|
 | 1 | Domain contracts, duration/timestamp utilities, resource registry, temporal graph engine, rules EG001–EG010, tests | v0.1 Temporal validation engine | **Done** (see "Phase 1 result" below) |
 | 2 | CLI (`init`, `check`, `graph --format mermaid`, `explain`, `simulate`, `mcp`), YAML/JSON config, structured reports, exit codes 0/1/2/3, example workflows | v0.2 Developer CLI | **Done, not released** (see "Phase 2 result" below) |
-| 3 | Runtime SDK (registry lifecycle, events, cached verdicts, bounded refresh callbacks), generic / AWS / JWT / Redis metadata adapters, checkpoint validation API | v0.3 Runtime SDK | Not started |
+| 3 | Runtime SDK (registry lifecycle, events, cached verdicts, bounded refresh callbacks), generic / AWS / JWT / Redis metadata adapters, checkpoint validation API | v0.3 Runtime SDK | **Done, not released** (see "Phase 3 result" below) |
 | 4 | MCP server (stdio), agent examples A–D, local integration tests | v0.4 AI agent MCP server | Not started |
 | 5 | TypeScript pattern analyzer, GitHub Actions integration, benchmarks (100 / 1 000 / 10 000 resources), VitePress docs | v0.5 Automatic discovery | Not started |
 | — | Validated integrations, documented public APIs, stability guarantees | v1.0 Stable open-source release | Not started |
@@ -162,4 +162,63 @@ Core was not changed in Phase 2.
   files (which start at `resumeAt`) an expired resource reads like
   "expired at -2h, before resume at +0ms".
 - `mcp` is a placeholder until Phase 4.
+
+## Phase 3 result (18 Dec 2026)
+
+New packages: `@expirygraph/sdk`, `@expirygraph/adapter-aws`,
+`@expirygraph/adapter-jwt`, `@expirygraph/adapter-redis`, and the runnable
+`examples/sdk-worker`. Core gained only the adapter contract (types and two
+helpers, `packages/core/src/adapters.ts`); no core behaviour changed.
+
+All checks ran on the devbox in a throwaway `node:24.22.3-bookworm-slim`
+container with `--network none` (network only for `bun@1.4.5 install`):
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `tsc --noEmit` for core, sdk, adapter-aws, adapter-jwt, adapter-redis, cli and the example (TS 7.0.2) | 0 errors |
+| Lint and format | `biome check .` | 103 files, no errors |
+| Tests | `vitest run` | 16 files, 255 passed (core 128, CLI 54, SDK 40, AWS 15, JWT 13, Redis 5), 0 failed |
+| Coverage | `vitest run --coverage` | 95.33% statements, 85.55% branches, 97.9% functions, 96.29% lines |
+| Licenses | `node scripts/check-licenses.mjs` | 58 packages, passed; no new third-party dependencies; only the `lightningcss` test-tool exception |
+| Build | all packages in dependency order | OK |
+| Smoke | `smoke-dist.mjs`, `smoke-cli.mjs` (9/9), `smoke-sdk.mjs` (5/5) under plain Node | all pass |
+| Lockfile | `bun install --frozen-lockfile` | no changes |
+
+### Decisions made in Phase 3
+
+- **Adapter contract in core.** `ResourceAdapter`/`AdapterResult` are types
+  plus `adapterSuccess`/`adapterUnknown`. Keeping them in core lets adapter
+  packages depend on core only (not on the SDK), and the SDK, CLI or any other
+  caller can use the same contract. No runtime behaviour was added to core.
+- **Semantics required.** The SDK's `RequirementSpec` makes `semantics`
+  mandatory in the types and checks it at runtime; core's conservative default
+  is never used through the SDK.
+- **Closure-only evaluation.** A validation includes only the resources the
+  target requires and their dependencies, so unrelated resources cannot change
+  its result and cache invalidation can be per resource.
+- **Cache boundary.** `validUntil` is computed from the analysis: effective
+  expiries (minus clock skew), and for workflows that start "now", every
+  requirement margin and the counterfactual margins rules use to choose an
+  explanation. Absolute operation windows with a relative start, and custom
+  rules, disable time-based reuse. A fast-check property (300 runs) compares
+  cached and fresh results over time.
+- **Refresh pins.** Replacing a resource pins everything `BOUNDED_BY` it to the
+  old instance's expiry until it is re-issued itself, so a refreshed credential
+  does not make a URL signed with the old one look valid.
+- **Strict adapters.** Session-signed presigned URLs without a linked
+  credential, JWTs without `exp`, missing Redis keys and long-term AWS keys are
+  `UNKNOWN`. Redis keys without expiry are explicit `NEVER`.
+- **Free-text redaction in the SDK** replaces whole URLs (not just query
+  strings) in provenance details and refresh failure reasons, since a host or
+  object path can be sensitive.
+- **Listener errors** propagate to the caller (like Node's `EventEmitter`),
+  after the state change.
+
+### Known limitations (Phase 3)
+
+- Checkpoint validations are not cached; cached reports keep their original
+  numbers (`evaluatedAt`, available lifetime).
+- JWT `nbf` is recorded but not modelled; JWE tokens are `UNKNOWN`.
+- SigV4A (`AWS4-ECDSA-P256-SHA256`) presigned URLs are `UNKNOWN`.
+- Not published to npm.
 

@@ -273,10 +273,10 @@ EG002. Structural findings use keys such as `cycle:<ids>` and `missing:<from>:<t
 
 | Package | Depends on | Responsibility | Status |
 |---|---|---|---|
-| `@expirygraph/core` | `zod` | Contracts, time utilities, registry, engine, rules. No I/O. | Phase 1 (built) |
+| `@expirygraph/core` | `zod` | Contracts, time utilities, registry, engine, rules, and the resource adapter contract (types and helpers only). No I/O. | Phase 1 (built); adapter contract Phase 3 |
 | `expirygraph` (CLI, `packages/cli`) | core, `commander`, `yaml` | `init`, `check`, `graph`, `explain`, `simulate`, `mcp`. Exit codes 0/1/2/3. Config loading and input limits. See [docs/cli.md](docs/cli.md). | Phase 2 (built) |
-| `@expirygraph/sdk` | core | Runtime registry, events, caching, bounded refresh callbacks, adapters. | Phase 3 |
-| `@expirygraph/adapter-aws` / `-jwt` / `-redis` | core | Metadata extraction only. No secrets stored. | Phase 3 |
+| `@expirygraph/sdk` | core | `ExpiryGraph`: runtime registry, typed events, cached verdicts with time boundaries, bounded refresh callbacks, adapter registration, checkpoint validation, generic explicit-expiry adapter. See [docs/sdk.md](docs/sdk.md). | Phase 3 (built) |
+| `@expirygraph/adapter-aws` / `-jwt` / `-redis` | core | Metadata extraction only (presigned URLs and STS credentials; JWT claims, decoded not verified; Redis PTTL through a supplied client). No secrets stored, no network. See [docs/adapters.md](docs/adapters.md). | Phase 3 (built) |
 | `@expirygraph/mcp-server` | sdk, `@modelcontextprotocol/sdk` | Stdio MCP tools; per-process state, limits. | Phase 4 |
 | `@expirygraph/analyzer-typescript` | core, `ts-morph` | Narrow source-pattern discovery. | Phase 5 |
 
