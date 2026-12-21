@@ -7,8 +7,8 @@
 <meta name="description" content="ExpiryGraph is an open-source TypeScript engine that finds signed URLs, credentials and tokens that expire before your workflow or AI agent needs them.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://sribalaji205.github.io/expirygraph/">
-<meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -55,156 +55,291 @@
   ]
 }
 </script>
-<script>try{const t=localStorage.getItem("eg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch{}</script>
+<script>document.documentElement.classList.add("js");try{const t=localStorage.getItem("eg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch{}</script>
 <style>
 :root {
-  --bg: #fbfaf8;
+  --bg: #f7f7f9;
   --surface: #ffffff;
-  --surface-2: #f2f0ec;
-  --text: #1c1b19;
-  --muted: #5d5a54;
-  --border: #e2ded7;
-  --accent: #b23a0a;
-  --accent-soft: #fde8dc;
-  --ok: #1a6b43;
-  --ok-soft: #dcf2e6;
-  --bad: #b02020;
-  --bad-soft: #fde2e2;
-  --warn: #7a5200;
-  --warn-soft: #fbefcf;
-  --bar: #5b6b8c;
-  --bar-soft: #d9deea;
-  --code-bg: #f4f2ee;
+  --surface-2: #efeff3;
+  --text: #0f1115;
+  --muted: #555b6b;
+  --border: #e3e3ea;
+  --accent: #c8441c;
+  --accent-2: #5b4ce0;
+  --accent-soft: #fde9e1;
+  --accent-2-soft: #ebe8ff;
+  --ok: #0e7443;
+  --ok-soft: #dcf3e6;
+  --bad: #b52a2a;
+  --bad-soft: #fde4e4;
+  --warn: #8a5a00;
+  --warn-soft: #fbf0d3;
+  --code-bg: #0f1117;
+  --code-text: #e6e7eb;
+  --code-muted: #8b91a1;
+  --code-border: #232734;
+  --glow-a: rgb(228 87 46 / 0.18);
+  --glow-b: rgb(91 76 224 / 0.16);
+  --grid: rgb(15 17 21 / 0.05);
+  --shadow: 0 1px 2px rgb(15 17 21 / 0.05), 0 8px 24px rgb(15 17 21 / 0.06);
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121211;
-    --surface: #1b1b19;
-    --surface-2: #242421;
-    --text: #ecebe7;
-    --muted: #a8a59d;
-    --border: #33322e;
-    --accent: #ff8a50;
-    --accent-soft: #3a2317;
-    --ok: #5fd39a;
-    --ok-soft: #16301f;
+    --bg: #0b0c10;
+    --surface: #12141a;
+    --surface-2: #1a1d25;
+    --text: #ecedf1;
+    --muted: #9ba1af;
+    --border: #262a34;
+    --accent: #ff7a4d;
+    --accent-2: #9d90ff;
+    --accent-soft: #3a1f15;
+    --accent-2-soft: #221f3d;
+    --ok: #4ade80;
+    --ok-soft: #12291c;
     --bad: #ff6b6b;
-    --bad-soft: #3b1a1a;
-    --warn: #e8b84a;
-    --warn-soft: #352a10;
-    --bar: #93a3c4;
-    --bar-soft: #2c3344;
-    --code-bg: #1f1f1c;
+    --bad-soft: #351719;
+    --warn: #f5c451;
+    --warn-soft: #33290f;
+    --code-bg: #0d0f14;
+    --code-text: #e6e7eb;
+    --code-muted: #8b91a1;
+    --code-border: #262a34;
+    --glow-a: rgb(255 122 77 / 0.16);
+    --glow-b: rgb(157 144 255 / 0.16);
+    --grid: rgb(255 255 255 / 0.045);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    --on-accent: #0b0c10;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121211;
-  --surface: #1b1b19;
-  --surface-2: #242421;
-  --text: #ecebe7;
-  --muted: #a8a59d;
-  --border: #33322e;
-  --accent: #ff8a50;
-  --accent-soft: #3a2317;
-  --ok: #5fd39a;
-  --ok-soft: #16301f;
+  --bg: #0b0c10;
+  --surface: #12141a;
+  --surface-2: #1a1d25;
+  --text: #ecedf1;
+  --muted: #9ba1af;
+  --border: #262a34;
+  --accent: #ff7a4d;
+  --accent-2: #9d90ff;
+  --accent-soft: #3a1f15;
+  --accent-2-soft: #221f3d;
+  --ok: #4ade80;
+  --ok-soft: #12291c;
   --bad: #ff6b6b;
-  --bad-soft: #3b1a1a;
-  --warn: #e8b84a;
-  --warn-soft: #352a10;
-  --bar: #93a3c4;
-  --bar-soft: #2c3344;
-  --code-bg: #1f1f1c;
+  --bad-soft: #351719;
+  --warn: #f5c451;
+  --warn-soft: #33290f;
+  --code-bg: #0d0f14;
+  --code-text: #e6e7eb;
+  --code-muted: #8b91a1;
+  --code-border: #262a34;
+  --glow-a: rgb(255 122 77 / 0.16);
+  --glow-b: rgb(157 144 255 / 0.16);
+  --grid: rgb(255 255 255 / 0.045);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --on-accent: #0b0c10;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 16px/1.6 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
-a { color: var(--accent); }
-code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.875em; }
-:not(pre) > code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code, pre, .mono { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+code, pre { font-size: 0.875em; }
+:not(pre) > code { background: var(--surface-2); border: 1px solid var(--border); padding: 0.05em 0.4em; border-radius: 6px; }
 pre {
   background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  color: var(--code-text);
+  border: 1px solid var(--code-border);
+  border-radius: 12px;
   padding: 14px 16px;
   overflow-x: auto;
-  line-height: 1.5;
+  line-height: 1.55;
   margin: 0;
 }
-.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
 header.top {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-block: 16px;
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; }
 .brand svg { flex: none; }
 .top-links { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
-@media (max-width: 480px) { .top-links .wide { display: none; } .top-links .btn { padding: 8px 12px; } }
+.top-links .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 10px; border-radius: 8px; }
+.top-links .nav-link:hover { color: var(--text); background: var(--surface-2); }
+@media (max-width: 720px) { .top-links .nav-link.wide { display: none; } }
+@media (max-width: 480px) { .top-links .btn { padding: 8px 12px; } .top-links .btn .wide { display: none; } }
 .btn {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
+  padding: 9px 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600;
   text-decoration: none; cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-:root[data-theme="dark"] .btn.primary { color: #1b1b19; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #1b1b19; } }
-.hero { padding-block: 40px 24px; }
+.btn:hover { border-color: color-mix(in srgb, var(--accent-2) 45%, var(--border)); transform: translateY(-1px); }
+.btn.primary {
+  border: 0; color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 20px -6px color-mix(in srgb, var(--accent-2) 60%, transparent);
+}
+.btn.icon { width: 40px; height: 40px; padding: 0; }
+
+/* Hero */
+.hero-band { position: relative; overflow: hidden; isolation: isolate; }
+.hero-band::before {
+  content: ""; position: absolute; inset: 0; z-index: -2;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+.glow { position: absolute; z-index: -1; width: 520px; height: 520px; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.glow.a { background: var(--glow-a); top: -180px; left: -120px; animation: drift 18s ease-in-out infinite alternate; }
+.glow.b { background: var(--glow-b); top: -60px; right: -160px; animation: drift 22s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(60px, 40px); } }
+.hero { display: grid; gap: 40px; align-items: center; grid-template-columns: minmax(0, 1fr); padding-block: 56px 48px; }
+@media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); padding-block: 80px 64px; } }
 .status-pill {
-  display: inline-block; margin-top: 0; font-size: 13px; font-weight: 600; color: var(--warn);
-  background: var(--warn-soft); border-radius: 999px; padding: 3px 12px; margin-bottom: 16px;
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px;
+  font-size: 13px; font-weight: 600; color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 80%, transparent); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 12px 4px 6px; max-width: 100%;
 }
-h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 16px; }
-.lede { font-size: clamp(17px, 2.4vw, 20px); color: var(--muted); max-width: 720px; margin: 0 0 24px; }
+.status-pill .ver-chip { flex: none; font-size: 12px; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); padding: 1px 8px; border-radius: 999px; }
+h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.035em; margin: 0 0 20px; font-weight: 800; }
+h1 .grad {
+  color: var(--accent);
+  background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.lede { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 620px; margin: 0 0 28px; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; }
-section { padding: 36px 0; border-top: 1px solid var(--border); }
-h2 { font-size: clamp(22px, 3.4vw, 30px); letter-spacing: -0.01em; margin: 0 0 12px; }
-h3 { font-size: 17px; margin: 0 0 6px; }
+.ci-line { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+
+/* Hero visual: animated dependency graph */
+.hero-visual { position: relative; min-width: 0; }
+.hero-visual::before {
+  content: ""; position: absolute; inset: 10% 6% -4%; z-index: -1; border-radius: 30px;
+  background: linear-gradient(135deg, var(--glow-a), var(--glow-b)); filter: blur(40px);
+}
+.window { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.dots { display: flex; gap: 6px; flex: none; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.win-title { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-clock { flex: none; font-size: 12.5px; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; font-variant-numeric: tabular-nums; min-width: 64px; text-align: center; }
+.hv-pause { flex: none; min-width: 64px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 1px 8px; cursor: pointer; }
+.hv-pause:hover { color: var(--text); }
+.graph { display: block; width: 100%; height: auto; padding: 8px 4px 0; }
+.graph text { font-family: inherit; fill: var(--text); }
+.graph .n-title { font-size: 13.5px; font-weight: 700; }
+.graph .n-sub { font-size: 11.5px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.graph .e-lbl { font-size: 11px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.graph .tick { font-size: 11px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.graph .node { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; transition: stroke 0.3s, fill 0.3s; }
+.graph .track { fill: none; stroke: var(--surface-2); stroke-width: 5; }
+.graph .ring { fill: none; stroke: var(--accent-2); stroke-width: 5; stroke-linecap: round; transition: stroke 0.3s; }
+.graph .edge { fill: none; stroke: var(--border); stroke-width: 2; }
+.graph .flow { fill: none; stroke: var(--accent-2); stroke-width: 2; stroke-dasharray: 3 7; animation: flow 0.9s linear infinite; transition: stroke 0.3s; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+.graph .axis { stroke: var(--border); stroke-width: 2; stroke-linecap: round; }
+.graph .used { stroke: var(--accent-2); stroke-width: 2; stroke-linecap: round; transition: stroke 0.3s; }
+.graph .cursor line { stroke: var(--text); stroke-width: 1.5; }
+.graph .cursor circle { fill: var(--text); }
+.graph .exp { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.graph .band { fill: var(--bad-soft); stroke: var(--bad); }
+.graph .t-bad { fill: var(--bad); font-weight: 700; font-size: 11.5px; }
+.graph .t-ok { fill: var(--ok); font-weight: 700; font-size: 11.5px; }
+.graph .op-icon { fill: var(--surface-2); stroke: var(--border); transition: fill 0.3s, stroke 0.3s; }
+.graph .glyph { stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.graph [hidden] { display: none; }
+/* states */
+.graph .bad .node, .graph .bad.node { stroke: var(--bad); fill: var(--bad-soft); }
+.graph .bad .ring, .graph .bad .flow, .graph .bad.used { stroke: var(--bad); }
+.graph .ok .node { stroke: var(--ok); fill: var(--ok-soft); }
+.graph .ok .ring, .graph .ok .flow, .graph .ok.used { stroke: var(--ok); }
+.graph .bad .op-icon { fill: var(--bad); stroke: var(--bad); }
+.graph .ok .op-icon { fill: var(--ok); stroke: var(--ok); }
+.graph .bad .glyph, .graph .ok .glyph { stroke: var(--surface); }
+.hv-status { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px 14px; border-top: 1px solid var(--border); font-size: 13px; min-height: 48px; }
+.hv-status .dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 22%, transparent); }
+.hv-status.bad .dot { background: var(--bad); box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 22%, transparent); }
+.hv-status.ok .dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
+.hv-caption { font-size: 13px; color: var(--muted); margin: 12px 4px 0; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 56px; }
+.stat { background: var(--surface); padding: 18px 20px; }
+.stat b { display: block; font-size: 28px; letter-spacing: -0.02em; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 14px; }
+
+/* Sections */
+section { padding: 72px 0; border-top: 1px solid var(--border); }
+.eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 14px; font-weight: 800; }
+h3 { font-size: 17px; margin: 0 0 6px; letter-spacing: -0.01em; }
 p { margin: 0 0 12px; }
 .muted { color: var(--muted); }
-.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.section-lede { color: var(--muted); max-width: 720px; font-size: 17px; margin-bottom: 28px; }
+.split { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 .card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
+.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent-2) 40%, var(--border)); box-shadow: var(--shadow); }
 .card p { margin: 0; color: var(--muted); font-size: 15px; }
-.inside { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.inside > .card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.inside > .card pre { margin: 0; padding: 12px; }
-.inside > .card .more { margin-top: auto; font-size: 14px; font-weight: 600; }
-.ci-line { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
-.examples { margin: 0; padding-left: 20px; }
-.examples li { margin: 4px 0; }
+.card h3 code { font-size: 0.85em; }
+.inside { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.inside > .card { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.inside > .card pre { margin: 0; padding: 10px 12px; }
+.inside > .card .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; font-weight: 600; }
+.card-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft)); color: var(--accent); }
+.fails { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.fails > li { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.fails > li svg { flex: none; margin-top: 3px; }
+.fails .pie { fill: none; stroke: var(--bad); stroke-width: 3; stroke-dasharray: 44; stroke-dashoffset: 0; }
+.js .fails > li.in .pie { animation: drain 2.4s ease-out both; }
+@keyframes drain { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
 
 /* Scenario figure */
-.figure { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-.seg { border: 0; margin: 0 0 12px; min-inline-size: 0; display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 4px; flex-wrap: nowrap; max-width: 100%; }
+.figure { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+.seg { border: 0; margin: 0 0 14px; min-inline-size: 0; display: inline-flex; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: nowrap; max-width: 100%; }
 .seg button {
   border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600;
-  padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  padding: 7px 14px; border-radius: 9px; cursor: pointer;
 }
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
-.btn:focus-visible, .seg button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.14); }
 @media (max-width: 480px) { .figure { padding: 12px 8px; } .seg button { padding: 6px 10px; font-size: 13px; white-space: nowrap; } }
 .scenario [hidden] { display: none; }
-.scenario { width: 100%; max-width: 540px; height: auto; display: block; margin: 0 auto; }
+.scenario { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
 .scenario text { font-family: inherit; fill: var(--text); }
 .scenario .lbl { font-size: 14px; font-weight: 600; }
 .scenario .sub { font-size: 13px; fill: var(--muted); }
 .scenario .tick { font-size: 12px; fill: var(--muted); }
 .scenario .axis { stroke: var(--border); stroke-width: 1; }
 .scenario .grid-line { stroke: var(--border); stroke-dasharray: 2 4; }
-.scenario .b-cred { fill: var(--bar); }
-.scenario .b-own { fill: var(--bar-soft); stroke: var(--bar); stroke-dasharray: 4 3; }
-.scenario .b-eff { fill: var(--bar); }
+.scenario .b-cred { fill: var(--accent-2); }
+.scenario .b-own { fill: var(--accent-2-soft); stroke: var(--accent-2); stroke-dasharray: 4 3; }
+.scenario .b-eff { fill: var(--accent-2); }
 .scenario .b-op { fill: var(--surface-2); stroke: var(--border); }
 .scenario .b-dl { fill: var(--surface-2); stroke: var(--border); }
 .scenario .op-txt { font-size: 13px; fill: var(--text); }
@@ -213,13 +348,11 @@ p { margin: 0 0 12px; }
 .scenario .gap { fill: var(--bad-soft); stroke: var(--bad); }
 .scenario .fail-x { stroke: var(--bad); stroke-width: 3; stroke-linecap: round; }
 .scenario .box-bad { fill: var(--bad-soft); stroke: var(--bad); }
-.scenario .box-ok { fill: var(--ok-soft); stroke: var(--ok); }
 .scenario .t-bad { fill: var(--bad); font-weight: 700; }
-.scenario .t-ok { fill: var(--ok); font-weight: 700; }
 .scenario .exp-line { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 3 3; }
 .caption { font-size: 14px; color: var(--muted); margin: 10px 0 0; }
 
-/* Animation: play head runs 0 -> 50 min of model time in 6 s */
+/* Scenario animation: play head runs 0 -> 50 min of model time in 6 s */
 @keyframes run { from { transform: translateX(0); } to { transform: translateX(218.67px); } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes turnRed { to { fill: var(--bad-soft); stroke: var(--bad); } }
@@ -230,104 +363,265 @@ p { margin: 0 0 12px; }
 .anim-with .reveal.d1 { animation-delay: 0.2s; }
 .anim-with .reveal.d2 { animation-delay: 0.7s; }
 .anim-with .reveal.d3 { animation-delay: 1.2s; }
-@media (prefers-reduced-motion: reduce) {
-  .anim .ph { animation: none; transform: translateX(218.67px); }
-  .anim .late, .anim-with .reveal { animation: none; opacity: 1; }
-  .anim .dl-bar { animation: none; fill: var(--bad-soft); stroke: var(--bad); }
-}
 
 /* Tables */
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
-th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--surface-2); }
-td code { white-space: nowrap; }
+tbody tr { transition: background 0.15s; }
+tbody tr:hover { background: var(--surface-2); }
+th { font-size: 12.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; background: var(--surface-2); }
+.rules td:first-child { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.rules td code { white-space: nowrap; }
 @media (max-width: 600px) {
   .rules thead { display: none; }
-  .rules tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .rules tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
   .rules tr:last-child { border-bottom: 0; }
   .rules td { border: 0; padding: 0; }
   .rules td:nth-child(3) { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
 }
 
-.verdicts { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.verdict { border-radius: 12px; padding: 14px 16px; border: 1px solid var(--border); background: var(--surface); }
-.verdict strong { display: inline-block; font-size: 13px; letter-spacing: 0.04em; padding: 2px 10px; border-radius: 999px; margin-bottom: 8px; }
+/* Verdicts */
+.verdicts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.verdict { position: relative; overflow: hidden; border-radius: 16px; padding: 20px; border: 1px solid var(--border); background: var(--surface); }
+.verdict::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; }
+.verdict strong { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: 0.04em; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+.v-ok::before { background: var(--ok); }
+.v-bad::before { background: var(--bad); }
+.v-unk::before { background: var(--warn); }
 .v-ok strong { background: var(--ok-soft); color: var(--ok); }
 .v-bad strong { background: var(--bad-soft); color: var(--bad); }
 .v-unk strong { background: var(--warn-soft); color: var(--warn); }
 .verdict p { margin: 0; color: var(--muted); font-size: 15px; }
 
-/* Roadmap */
-.roadmap { list-style: none; margin: 0; padding: 0; }
-.roadmap > li { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-.roadmap > li:last-child { border-bottom: 0; }
-.ver { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; background: var(--surface-2); border-radius: 999px; text-align: center; padding: 3px 0; height: fit-content; }
-.roadmap .now .ver { background: var(--accent-soft); color: var(--accent); }
-.roadmap .stable .ver { background: var(--ok-soft); color: var(--ok); }
+/* Quick start */
+.qs { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); counter-reset: step; }
+.qs-step { min-width: 0; }
+.qs-step h3 { font-size: 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.num { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.qs-step p.muted { margin: 10px 0; }
+
+/* Roadmap timeline */
+.roadmap { list-style: none; margin: 0; padding: 0; position: relative; }
+.roadmap > li:not(:last-child)::before {
+  content: ""; position: absolute; left: 31px; top: 40px; bottom: -12px; width: 2px;
+  background: linear-gradient(var(--accent), var(--accent-2)); transform-origin: top;
+}
+.roadmap > li.now::before { background: none; border-left: 2px dashed var(--border); width: 0; }
+.js .roadmap > li::before { transform: scaleY(0); transition: transform 0.5s ease-out; }
+.js .roadmap.in > li::before { transform: scaleY(1); }
+.js .roadmap.in > li:nth-child(2)::before { transition-delay: 0.3s; }
+.js .roadmap.in > li:nth-child(3)::before { transition-delay: 0.6s; }
+.js .roadmap.in > li:nth-child(4)::before { transition-delay: 0.9s; }
+.js .roadmap.in > li:nth-child(5)::before { transition-delay: 1.2s; }
+.roadmap > li { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; padding: 12px 0; }
+.ver { position: relative; z-index: 1; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; text-align: center; padding: 3px 0; height: fit-content; }
+.roadmap .built .ver { border-color: color-mix(in srgb, var(--accent-2) 50%, var(--border)); color: var(--accent-2); }
+.roadmap .now .ver { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: transparent; color: var(--on-accent); }
+.roadmap .stable .ver { border-style: dashed; color: var(--muted); }
 .roadmap h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-2-soft); color: var(--accent-2); }
 .tag.planned { background: var(--surface-2); color: var(--muted); }
 .roadmap p { margin: 0; color: var(--muted); font-size: 15px; }
+.bench { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 24px; }
+.bench p { margin: 0; color: var(--muted); font-size: 15px; }
 
-.qs { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.qs-step { min-width: 0; }
-.qs-step h3 { font-size: 15px; }
-footer { border-top: 1px solid var(--border); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+/* CTA band */
+.final { text-align: center; padding: 72px 0; border-top: 1px solid var(--border); position: relative; overflow: hidden; isolation: isolate; }
+.final::before { content: ""; position: absolute; inset: 20% 20% -40%; z-index: -1; background: linear-gradient(135deg, var(--glow-a), var(--glow-b)); filter: blur(60px); border-radius: 50%; }
+.final .cta { justify-content: center; }
+.final p { color: var(--muted); max-width: 560px; margin: 0 auto 24px; }
+
+footer { border-top: 1px solid var(--border); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
-.skip { position: absolute; left: -9999px; top: 8px; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 8px; z-index: 10; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--text); }
+/* State and focus styles last, so they refine the rules above */
+.hv-status.bad strong { color: var(--bad); }
+.hv-status.ok strong { color: var(--ok); }
+.btn:focus-visible, .seg button:focus-visible, .hv-pause:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.skip { position: absolute; left: -9999px; top: 8px; background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 8px; z-index: 30; }
 .skip:focus { left: 16px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Reveal on scroll (only when scripts run, so no content is ever hidden without JS) */
+.js .rv { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.7,.2,1); }
+.js .rv.in { opacity: 1; transform: none; }
+.js .rv.d1 { transition-delay: 0.08s; }
+.js .rv.d2 { transition-delay: 0.16s; }
+.js .rv.d3 { transition-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .glow.a, .glow.b { animation: none; }
+  .graph .flow { animation: none; }
+  .js .rv { opacity: 1; transform: none; transition: none; }
+  .js .roadmap > li::before { transform: none; transition: none; }
+  .js .fails > li.in .pie { animation: none; }
+  .card, .btn { transition: none; }
+  .card:hover, .btn:hover { transform: none; }
+  .anim .ph { animation: none; transform: translateX(218.67px); }
+  .anim .late, .anim-with .reveal { animation: none; opacity: 1; }
+  .anim .dl-bar { animation: none; fill: var(--bad-soft); stroke: var(--bad); }
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap top">
-  <a class="brand" href="./" aria-label="ExpiryGraph home">
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="13" fill="none" stroke="var(--accent)" stroke-width="3.5"/><path d="M16 8v8l5 4" stroke="var(--accent)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
-    ExpiryGraph
-  </a>
-  <nav class="top-links" aria-label="Primary">
-    <button class="btn" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
-    <a class="btn" href="docs/">Docs</a>
-    <a class="btn" href="https://github.com/sribalaji205/expirygraph" aria-label="Source on GitHub"><span class="wide">Source on </span>GitHub</a>
-  </nav>
+<header class="top">
+  <div class="wrap top-bar">
+    <a class="brand" href="./" aria-label="ExpiryGraph home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="none" stroke="url(#lg)" stroke-width="3.5"/><path d="M16 8v8l5 4" stroke="url(#lg)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+      ExpiryGraph
+    </a>
+    <nav class="top-links" aria-label="Primary">
+      <a class="nav-link wide" href="#example">Example</a>
+      <a class="nav-link wide" href="#quick-start">Quick start</a>
+      <a class="nav-link wide" href="#rules">Rules</a>
+      <a class="nav-link" href="docs/">Docs</a>
+      <button class="btn icon" id="theme" type="button" aria-label="Switch colour theme"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <a class="btn" href="https://github.com/sribalaji205/expirygraph" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg><span class="wide">GitHub</span></a>
+    </nav>
+  </div>
 </header>
 
 <main id="main">
-  <div class="wrap hero">
-    <p class="status-pill">v0.5 · engine, CLI, SDK, MCP server and source analyzer, built from source · npm release pending</p>
-    <h1>Catch expired resources before your workflow needs them.</h1>
-    <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
-    <div class="cta">
-      <a class="btn primary" href="docs/getting-started">Get started</a>
-      <a class="btn" href="docs/">Read the docs</a>
-      <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
+  <div class="hero-band">
+    <div class="glow a" aria-hidden="true"></div>
+    <div class="glow b" aria-hidden="true"></div>
+    <div class="wrap hero">
+      <div>
+        <p class="status-pill"><span class="ver-chip">v0.5</span><span>Engine, CLI, SDK, MCP server and source analyzer · built from source · npm release pending</span></p>
+        <h1>Catch expired resources <span class="grad">before your workflow needs them.</span></h1>
+        <p class="lede">Detect expired resources, incompatible lifetimes, and unsafe execution windows across distributed systems and AI agent workflows — before they fail.</p>
+        <div class="cta">
+          <a class="btn primary" href="docs/getting-started">Get started</a>
+          <a class="btn" href="docs/">Read the docs</a>
+          <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
+        </div>
+        <p class="ci-line">Every push runs typecheck, lint, the full test suite, a dependency license check, the build and smoke tests in CI: <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">see the latest CI runs</a>.</p>
+      </div>
+
+      <figure class="hero-visual" style="margin:0">
+        <div class="window">
+          <div class="win-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="win-title mono">expirygraph check video.yaml</span>
+            <span class="hv-clock mono" id="hv-clock" aria-hidden="true">t+40m</span>
+            <button class="hv-pause" id="hv-pause" type="button" aria-pressed="false">Pause</button>
+          </div>
+          <svg class="graph" id="hv" viewBox="0 0 420 336" role="img" aria-labelledby="hv-t hv-d">
+            <title id="hv-t">Animated dependency graph of the signed URL example</title>
+            <desc id="hv-d">A signing credential with a 30 minute lifetime bounds a signed URL with a 60 minute lifetime. The download needs the URL at minute 40. As model time runs, the credential and then the URL expire at minute 30, and the download is flagged as rule EG003 with a 10 minute deficit. Then the credential lifetime is raised to 90 minutes, time runs again, and the download passes.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+            </defs>
+
+            <!-- edges (drawn first so nodes sit on top) -->
+            <g id="hv-eab">
+              <path class="edge" d="M210 74 C210 96 250 90 250 110" marker-end="url(#arrow)"/>
+              <path class="flow" d="M210 74 C210 96 250 90 250 110"/>
+            </g>
+            <text class="e-lbl" x="262" y="96">bounded by</text>
+            <g id="hv-ebc">
+              <path class="edge" d="M250 170 C250 192 210 186 210 206" marker-end="url(#arrow)"/>
+              <path class="flow" d="M250 170 C250 192 210 186 210 206"/>
+            </g>
+            <text class="e-lbl" x="262" y="193">needed at +40m</text>
+
+            <!-- A: signing credential -->
+            <g id="hv-a">
+              <rect class="node" x="16" y="16" width="250" height="58" rx="12"/>
+              <circle class="track" cx="45" cy="45" r="15"/>
+              <circle class="ring" id="hv-ra" cx="45" cy="45" r="15" transform="rotate(-90 45 45)" stroke-dasharray="94.25" stroke-dashoffset="0"/>
+              <text class="n-title" x="72" y="40">signing-credential</text>
+              <text class="n-sub" x="72" y="59" id="hv-a-sub">aws-sts · ttl 30m</text>
+            </g>
+
+            <!-- B: signed URL -->
+            <g id="hv-b">
+              <rect class="node" x="154" y="112" width="250" height="58" rx="12"/>
+              <circle class="track" cx="183" cy="141" r="15"/>
+              <circle class="ring" id="hv-rb" cx="183" cy="141" r="15" transform="rotate(-90 183 141)" stroke-dasharray="94.25" stroke-dashoffset="0"/>
+              <text class="n-title" x="210" y="136">input-video</text>
+              <text class="n-sub" x="210" y="155">presigned url · ttl 60m</text>
+            </g>
+
+            <!-- C: download operation -->
+            <g id="hv-c">
+              <rect class="node" x="16" y="208" width="250" height="58" rx="12"/>
+              <rect class="op-icon" x="31" y="222" width="30" height="30" rx="8"/>
+              <path class="glyph" id="hv-g-wait" d="M46 230v7l4 3"/>
+              <path class="glyph" id="hv-g-bad" d="M40 231l12 12M52 231l-12 12" hidden/>
+              <path class="glyph" id="hv-g-ok" d="M39 237l5 5 9-10" hidden/>
+              <text class="n-title" x="72" y="232">download</text>
+              <text class="n-sub" x="72" y="251">starts +40m · START_ONLY</text>
+            </g>
+
+            <!-- timeline: x(m) = 16 + m * 6.4667 (0 to 60 minutes) -->
+            <line class="axis" x1="16" y1="300" x2="404" y2="300"/>
+            <line class="used" id="hv-used" x1="16" y1="300" x2="16" y2="300"/>
+            <g class="tick">
+              <text x="16" y="324">0</text>
+              <text x="210" y="324" text-anchor="middle">30m</text>
+              <text x="274.7" y="324" text-anchor="middle">40m</text>
+              <text x="404" y="324" text-anchor="end">60m</text>
+            </g>
+            <g id="hv-expiry" hidden>
+              <line class="exp" x1="210" y1="284" x2="210" y2="312"/>
+            </g>
+            <g id="hv-band" hidden>
+              <rect class="band" x="210" y="294" width="64.7" height="12" rx="3"/>
+              <text class="t-bad" x="242.3" y="286" text-anchor="middle">10m short</text>
+            </g>
+            <text class="t-ok" id="hv-later" x="404" y="280" text-anchor="end" hidden>credential now lasts to +90m</text>
+            <g class="cursor" id="hv-cursor">
+              <line x1="16" y1="288" x2="16" y2="312"/>
+              <circle cx="16" cy="300" r="4"/>
+            </g>
+          </svg>
+          <p class="hv-status bad" id="hv-status"><span class="dot" aria-hidden="true"></span><span id="hv-msg"><strong>VIOLATION · EG003</strong> · needed at +40m, valid until +30m · deficit 10m. Fix: raise the credential ttl to 90m → <strong>VALID</strong>.</span></p>
+        </div>
+        <figcaption class="hv-caption">The engine runs model time forward: the credential expires at minute 30 and takes the URL with it, so the download at minute 40 is flagged. With a 90-minute credential the same check passes.</figcaption>
+      </figure>
     </div>
-    <p class="ci-line">Every push runs typecheck, lint, 328 tests, a dependency license check, the build and smoke tests in CI: <a href="https://github.com/sribalaji205/expirygraph/actions/workflows/ci.yml">see the latest CI runs</a>.</p>
+
+    <div class="wrap">
+      <div class="stats rv">
+        <div class="stat"><b>10</b><span>validation rules, EG001–EG010</span></div>
+        <div class="stat"><b>3</b><span>verdicts: VALID, VIOLATION, UNKNOWN</span></div>
+        <div class="stat"><b>9</b><span>MCP tools for AI agents</span></div>
+        <div class="stat"><b>~24&nbsp;ms</b><span>to validate 1&nbsp;000 resources</span></div>
+      </div>
+    </div>
   </div>
 
   <section id="problem">
-    <div class="wrap">
-      <h2>The problem</h2>
-      <p>Signed URLs, temporary credentials, tokens, cache entries and temporary files all stop working at some point. Queues, retries, human approvals and checkpoints all add waiting time. When the waiting is longer than the lifetime, the operation fails late, often far from the code that created the resource.</p>
-      <p>ExpiryGraph models each resource's lifetime and each operation's timing, then tells you <strong>deterministically</strong> whether any operation may need a resource after it has expired. It runs locally, needs no LLM, API key, cloud account or database, and makes no network requests.</p>
-      <ul class="examples">
-        <li>A presigned S3 URL expires while a job waits in a queue.</li>
-        <li>A URL expires earlier because the credentials that signed it expire.</li>
-        <li>An AI agent resumes from a checkpoint holding a stale document link.</li>
-        <li>A human approval takes longer than a token's remaining lifetime.</li>
-        <li>A retry runs after the credential it needs has expired.</li>
+    <div class="wrap split">
+      <div class="rv">
+        <p class="eyebrow">01 · Problem</p>
+        <h2>The problem</h2>
+        <p>Signed URLs, temporary credentials, tokens, cache entries and temporary files all stop working at some point. Queues, retries, human approvals and checkpoints all add waiting time. When the waiting is longer than the lifetime, the operation fails late, often far from the code that created the resource.</p>
+        <p>ExpiryGraph models each resource's lifetime and each operation's timing, then tells you <strong>deterministically</strong> whether any operation may need a resource after it has expired. It runs locally, needs no LLM, API key, cloud account or database, and makes no network requests.</p>
+      </div>
+      <ul class="fails examples">
+        <li class="rv"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border)" stroke-width="3"/><circle class="pie" cx="10" cy="10" r="7" transform="rotate(-90 10 10)"/></svg><span>A presigned S3 URL expires while a job waits in a queue.</span></li>
+        <li class="rv d1"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border)" stroke-width="3"/><circle class="pie" cx="10" cy="10" r="7" transform="rotate(-90 10 10)"/></svg><span>A URL expires earlier because the credentials that signed it expire.</span></li>
+        <li class="rv d2"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border)" stroke-width="3"/><circle class="pie" cx="10" cy="10" r="7" transform="rotate(-90 10 10)"/></svg><span>An AI agent resumes from a checkpoint holding a stale document link.</span></li>
+        <li class="rv d3"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border)" stroke-width="3"/><circle class="pie" cx="10" cy="10" r="7" transform="rotate(-90 10 10)"/></svg><span>A human approval takes longer than a token's remaining lifetime.</span></li>
+        <li class="rv d3"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="var(--border)" stroke-width="3"/><circle class="pie" cx="10" cy="10" r="7" transform="rotate(-90 10 10)"/></svg><span>A retry runs after the credential it needs has expired.</span></li>
       </ul>
     </div>
   </section>
 
   <section id="example">
     <div class="wrap">
-      <h2>One example, two outcomes</h2>
-      <p class="muted">A video job: the signed URL is valid for 60 minutes, but it was signed with a credential that lasts only 30. The download starts after 25 minutes of queueing and 15 of preprocessing.</p>
-      <div class="figure">
+      <div class="rv">
+        <p class="eyebrow">02 · Example</p>
+        <h2>One example, two outcomes</h2>
+        <p class="section-lede">A video job: the signed URL is valid for 60 minutes, but it was signed with a credential that lasts only 30. The download starts after 25 minutes of queueing and 15 of preprocessing.</p>
+      </div>
+      <div class="figure rv">
         <fieldset class="seg">
           <legend class="sr-only">Choose view</legend>
           <button type="button" id="btn-without" aria-pressed="true">Without ExpiryGraph</button>
@@ -410,38 +704,46 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 
   <section id="inside">
     <div class="wrap">
-      <h2>What's inside</h2>
-      <p class="muted">Five parts that share one deterministic engine. Each runs locally with no API key, cloud account or network access.</p>
+      <div class="rv">
+        <p class="eyebrow">03 · Components</p>
+        <h2>What's inside</h2>
+        <p class="section-lede">Five parts that share one deterministic engine. Each runs locally with no API key, cloud account or network access.</p>
+      </div>
       <div class="inside">
-        <article class="card">
+        <article class="card rv">
+          <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7l6 3M9 17l6-3" stroke="currentColor" stroke-width="2"/></svg></span>
           <h3>Core engine</h3>
           <p>Effective expiry through dependencies, sequential, parallel and conditional timing, four consumption modes and rules EG001–EG010. Returns VALID, VIOLATION or UNKNOWN.</p>
 <pre><code>validateWorkflow(model)</code></pre>
-          <a class="more" href="docs/architecture">Architecture and model</a>
+          <div class="links"><a href="docs/architecture">Architecture and model</a></div>
         </article>
-        <article class="card">
+        <article class="card rv d1">
+          <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l5 5-5 5M12 18h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <h3>Command-line tool</h3>
           <p>Checks YAML or JSON configs before deployment, with exit codes for CI and JSON or Mermaid output.</p>
 <pre><code>expirygraph check app.yaml</code></pre>
-          <a class="more" href="docs/cli">CLI reference</a>
+          <div class="links"><a href="docs/cli">CLI reference</a></div>
         </article>
-        <article class="card">
+        <article class="card rv d2">
+          <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v4M12 17v4M3 12h4M17 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
           <h3>Runtime SDK and adapters</h3>
           <p>Validates live operations, caches verdicts and refreshes through your callbacks. Adapters read lifetimes from S3 presigned URLs, AWS credentials, JWTs and Redis TTLs without keeping the secret.</p>
 <pre><code>graph.validateWorkflow(workflow)</code></pre>
-          <a class="more" href="docs/sdk">SDK guide</a> <a class="more" href="docs/adapters">Adapters</a>
+          <div class="links"><a href="docs/sdk">SDK guide</a><a href="docs/adapters">Adapters</a></div>
         </article>
-        <article class="card">
+        <article class="card rv">
+          <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="6" width="16" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="12" r="1.5" fill="currentColor"/><circle cx="14.5" cy="12" r="1.5" fill="currentColor"/><path d="M12 3v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           <h3>MCP server for AI agents</h3>
           <p>Nine stdio tools that let an agent check a resource before it acts or resumes a checkpoint. Raw tokens and signed URLs are refused.</p>
 <pre><code>expirygraph mcp</code></pre>
-          <a class="more" href="docs/mcp">MCP server reference</a>
+          <div class="links"><a href="docs/mcp">MCP server reference</a></div>
         </article>
-        <article class="card">
+        <article class="card rv d1">
+          <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           <h3>TypeScript source analyzer</h3>
           <p>Finds lifetimes in source for eight documented patterns, marks each fact explicit or inferred, and reports dynamic values as UNKNOWN.</p>
 <pre><code>expirygraph analyze src/</code></pre>
-          <a class="more" href="docs/analyzer">Analyzer patterns</a>
+          <div class="links"><a href="docs/analyzer">Analyzer patterns</a></div>
         </article>
       </div>
     </div>
@@ -449,44 +751,53 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: 
 
   <section id="semantics">
     <div class="wrap">
-      <h2>When a resource must be valid</h2>
-      <p class="muted">Not every resource has to outlive the whole operation. Each requirement says which moments count.</p>
-      <div class="grid">
-        <div class="card"><h3><code>START_ONLY</code></h3><p>Valid when the operation starts. A download that has already begun can finish.</p></div>
-        <div class="card"><h3><code>ENTIRE_EXECUTION</code></h3><p>Valid from start to finish. The default when nothing is stated, because it is the safe assumption.</p></div>
-        <div class="card"><h3><code>AT_CONSUMPTION</code></h3><p>Valid at a declared moment inside the operation, for example 5 minutes in.</p></div>
-        <div class="card"><h3><code>REPEATED_ACCESS</code></h3><p>Valid at every modelled access, for example every 10 minutes while polling.</p></div>
+      <div class="rv">
+        <p class="eyebrow">04 · Semantics</p>
+        <h2>When a resource must be valid</h2>
+        <p class="section-lede">Not every resource has to outlive the whole operation. Each requirement says which moments count.</p>
       </div>
-      <p class="muted" style="margin-top:14px">Dependencies are not blindly reduced to a minimum: a signed URL can be <code>BOUNDED_BY</code> its signing credential, need it only <code>REQUIRED_AT_ISSUE</code>, or list it as <code>INFORMATIONAL</code>.</p>
+      <div class="grid">
+        <div class="card rv"><h3><code>START_ONLY</code></h3><p>Valid when the operation starts. A download that has already begun can finish.</p></div>
+        <div class="card rv d1"><h3><code>ENTIRE_EXECUTION</code></h3><p>Valid from start to finish. The default when nothing is stated, because it is the safe assumption.</p></div>
+        <div class="card rv d2"><h3><code>AT_CONSUMPTION</code></h3><p>Valid at a declared moment inside the operation, for example 5 minutes in.</p></div>
+        <div class="card rv d3"><h3><code>REPEATED_ACCESS</code></h3><p>Valid at every modelled access, for example every 10 minutes while polling.</p></div>
+      </div>
+      <p class="muted rv" style="margin-top:18px">Dependencies are not blindly reduced to a minimum: a signed URL can be <code>BOUNDED_BY</code> its signing credential, need it only <code>REQUIRED_AT_ISSUE</code>, or list it as <code>INFORMATIONAL</code>.</p>
     </div>
   </section>
 
   <section id="verdicts">
     <div class="wrap">
-      <h2>Three honest verdicts</h2>
+      <div class="rv">
+        <p class="eyebrow">05 · Verdicts</p>
+        <h2>Three honest verdicts</h2>
+      </div>
       <div class="verdicts">
-        <div class="verdict v-ok"><strong>VALID</strong><p>Every declared constraint holds under the model's assumptions. It does not prove the request is authorised or that the resource exists.</p></div>
-        <div class="verdict v-bad"><strong>VIOLATION</strong><p>A modelled constraint is broken. The finding names the resource, the operation, the dependency path and the lifetime deficit.</p></div>
-        <div class="verdict v-unk"><strong>UNKNOWN</strong><p>Not enough information, such as an unbounded duration or a missing expiry. Missing information is never treated as safe.</p></div>
+        <div class="verdict v-ok rv"><strong>VALID</strong><p>Every declared constraint holds under the model's assumptions. It does not prove the request is authorised or that the resource exists.</p></div>
+        <div class="verdict v-bad rv d1"><strong>VIOLATION</strong><p>A modelled constraint is broken. The finding names the resource, the operation, the dependency path and the lifetime deficit.</p></div>
+        <div class="verdict v-unk rv d2"><strong>UNKNOWN</strong><p>Not enough information, such as an unbounded duration or a missing expiry. Missing information is never treated as safe.</p></div>
       </div>
     </div>
   </section>
 
   <section id="quick-start">
     <div class="wrap">
-      <h2>Quick start (from source)</h2>
-      <p class="muted">Every package is built from the repository. Nothing is published to npm yet; the release is pending the maintainer's approval.</p>
+      <div class="rv">
+        <p class="eyebrow">06 · Quick start</p>
+        <h2>Quick start (from source)</h2>
+        <p class="section-lede">Every package is built from the repository. Nothing is published to npm yet; the release is pending the maintainer's approval.</p>
+      </div>
       <div class="qs">
-        <div class="qs-step">
-          <h3>1. Build and test</h3>
+        <div class="qs-step rv">
+          <h3><span class="num">1</span>Build and test</h3>
 <pre><code>git clone https://github.com/sribalaji205/expirygraph.git
 cd expirygraph
 bun install
 bun run verify     # typecheck, lint, tests, license check
 bun run build      # builds every package</code></pre>
         </div>
-        <div class="qs-step">
-          <h3>2. Check the example with the CLI</h3>
+        <div class="qs-step rv">
+          <h3><span class="num">2</span>Check the example with the CLI</h3>
 <pre><code>node packages/cli/dist/bin.js check \
   examples/signed-url-worker/unsafe.yaml \
   --now 2026-01-01T00:00:00Z</code></pre>
@@ -500,8 +811,8 @@ bun run build      # builds every package</code></pre>
 Result: VIOLATION · 1 violation(s), 0 unknown, 1 requirement(s) checked · exit 1</code></pre>
           <p class="muted">Exit codes: 0 passed, 1 violations, 2 invalid input, 3 unknown. Also <code>init</code>, <code>graph --format mermaid</code>, <code>simulate</code>, <code>explain</code>, and <code>analyze</code>, which extracts presigned-URL, JWT, Redis and queue timings from your TypeScript sources; see the <a href="docs/cli">CLI reference</a>.</p>
         </div>
-        <div class="qs-step">
-          <h3>3. Or call the library</h3>
+        <div class="qs-step rv">
+          <h3><span class="num">3</span>Or call the library</h3>
 <pre><code>import { fixedClock, validateWorkflow } from "@expirygraph/core";
 
 const report = validateWorkflow(
@@ -525,8 +836,8 @@ const report = validateWorkflow(
   { clock: fixedClock(Date.parse("2026-01-01T00:00:00Z")) },
 );</code></pre>
         </div>
-        <div class="qs-step">
-          <h3>4. Read the finding</h3>
+        <div class="qs-step rv">
+          <h3><span class="num">4</span>Read the finding</h3>
           <p class="muted">Trimmed output from a real run of <code>scripts/smoke-dist.mjs</code> against the built package:</p>
 <pre><code>{
   "verdict": "VIOLATION",
@@ -548,7 +859,7 @@ const report = validateWorkflow(
     }
   ]
 }</code></pre>
-          <p class="muted" style="margin-top:10px">Raise the credential's <code>ttl</code> to <code>90m</code> and the verdict becomes <code>VALID</code>.</p>
+          <p class="muted">Raise the credential's <code>ttl</code> to <code>90m</code> and the verdict becomes <code>VALID</code>.</p>
         </div>
       </div>
     </div>
@@ -556,10 +867,13 @@ const report = validateWorkflow(
 
   <section id="agents">
     <div class="wrap">
-      <h2>Use with AI agents</h2>
-      <p class="muted">Build the repository, then point an MCP client at the local server. It speaks stdio only, keeps state in memory for one session and makes no network requests. Replace the path with the absolute path of your clone.</p>
-      <div class="qs">
-        <div class="qs-step">
+      <div class="rv">
+        <p class="eyebrow">07 · Agents</p>
+        <h2>Use with AI agents</h2>
+        <p class="section-lede">Build the repository, then point an MCP client at the local server. It speaks stdio only, keeps state in memory for one session and makes no network requests. Replace the path with the absolute path of your clone.</p>
+      </div>
+      <div class="split">
+        <div class="qs-step rv">
           <h3>Claude Desktop (claude_desktop_config.json)</h3>
 <pre><code>{
   "mcpServers": {
@@ -570,10 +884,10 @@ const report = validateWorkflow(
   }
 }</code></pre>
         </div>
-        <div class="qs-step">
+        <div class="qs-step rv d1">
           <h3>Claude Code</h3>
 <pre><code>claude mcp add expirygraph -- node /absolute/path/to/expirygraph/packages/mcp-server/dist/bin.js</code></pre>
-          <p class="muted">Tools: register_resource, update_resource, list_resources, check_resource, validate_operation, validate_workflow, validate_checkpoint, recommend_refresh and explain_violation. There are no tools that refresh or rotate credentials. <a href="docs/mcp">Limits, error codes and security notes</a>.</p>
+          <p class="muted" style="margin-top:12px">Tools: register_resource, update_resource, list_resources, check_resource, validate_operation, validate_workflow, validate_checkpoint, recommend_refresh and explain_violation. There are no tools that refresh or rotate credentials. <a href="docs/mcp">Limits, error codes and security notes</a>.</p>
         </div>
       </div>
     </div>
@@ -581,8 +895,11 @@ const report = validateWorkflow(
 
   <section id="rules">
     <div class="wrap">
-      <h2>Validation rules</h2>
-      <div class="table-wrap">
+      <div class="rv">
+        <p class="eyebrow">08 · Rules</p>
+        <h2>Validation rules</h2>
+      </div>
+      <div class="table-wrap rv">
         <table class="rules">
           <thead><tr><th>Rule</th><th>Code</th><th>Meaning</th></tr></thead>
           <tbody>
@@ -604,18 +921,35 @@ const report = validateWorkflow(
 
   <section id="roadmap">
     <div class="wrap">
-      <h2>Roadmap</h2>
-      <p class="muted">Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 24&nbsp;ms, 10&nbsp;000 resources about 0.25&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="docs/benchmarks">Method, environment and variance</a>.</p>
-      <ol class="roadmap">
-        <li><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built, not released</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
-        <li><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
-        <li><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag">built, not released</span></h3><p>Live validation and resource adapters.</p></div></li>
-        <li><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag">built, not released</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
+      <div class="rv">
+        <p class="eyebrow">09 · Roadmap</p>
+        <h2>Roadmap</h2>
+      </div>
+      <div class="bench rv">
+        <span class="card-icon"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <p>Measured on an AMD Ryzen 5 7520U with Node.js 24 (median of seeded runs): validating 1&nbsp;000 resources and 200 operations takes about 24&nbsp;ms, 10&nbsp;000 resources about 0.25&nbsp;s; a cached SDK re-check of the 1&nbsp;000-resource case takes about 1&nbsp;ms. <a href="docs/benchmarks">Method, environment and variance</a>.</p>
+      </div>
+      <ol class="roadmap" id="roadmap-list">
+        <li class="built"><span class="ver">v0.1</span><div><h3>Temporal validation engine <span class="tag">built, not released</span></h3><p>Resource dependency graphs and deterministic constraints.</p></div></li>
+        <li class="built"><span class="ver">v0.2</span><div><h3>Developer CLI <span class="tag">built, not released</span></h3><p>Pre-deployment checks and CI reports.</p></div></li>
+        <li class="built"><span class="ver">v0.3</span><div><h3>Runtime SDK <span class="tag">built, not released</span></h3><p>Live validation and resource adapters.</p></div></li>
+        <li class="built"><span class="ver">v0.4</span><div><h3>AI agent MCP server <span class="tag">built, not released</span></h3><p>Resource checks before tool execution and checkpoint restoration.</p></div></li>
         <li class="now"><span class="ver">v0.5</span><div><h3>Automatic discovery <span class="tag">built, not released</span></h3><p>Extract supported lifetime dependencies from source code.</p></div></li>
         <li class="stable"><span class="ver">v1.0</span><div><h3>Stable open-source release <span class="tag planned">planned</span></h3><p>Validated integrations and documented public APIs. The npm release is pending the maintainer's approval.</p></div></li>
       </ol>
     </div>
   </section>
+
+  <div class="final">
+    <div class="wrap rv">
+      <h2>Check your lifetimes before production does.</h2>
+      <p>Model your resources and operations once, then run the check in CI, at runtime or from your agent.</p>
+      <div class="cta">
+        <a class="btn primary" href="docs/getting-started">Get started</a>
+        <a class="btn" href="https://github.com/sribalaji205/expirygraph">View the source on GitHub</a>
+      </div>
+    </div>
+  </div>
 </main>
 
 <footer>
@@ -627,6 +961,9 @@ const report = validateWorkflow(
 
 <script>
 (() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- Scenario figure (Without / With) ---- */
   const svg = document.getElementById("scenario");
   const without = document.getElementById("view-without");
   const withView = document.getElementById("view-with");
@@ -644,18 +981,150 @@ const report = validateWorkflow(
     bWithout.setAttribute("aria-pressed", String(!isWith));
     bWith.setAttribute("aria-pressed", String(isWith));
     caption.textContent = captions[mode];
-    // restart the animations for the chosen view
     svg.classList.remove("anim", "anim-with");
     void svg.getBoundingClientRect();
     svg.classList.add(isWith ? "anim-with" : "anim");
   }
   bWithout.addEventListener("click", () => show("without"));
   bWith.addEventListener("click", () => show("with"));
-  show("without");
 
+  /* ---- Hero graph: model time runs 0 -> 40 min, fails, gets fixed, passes ---- */
+  const $ = (id) => document.getElementById(id);
+  const RING = 2 * Math.PI * 15;
+  const X0 = 16, PX_PER_MIN = 6.4667, NEED = 40, URL_TTL = 60;
+  const el = {
+    a: $("hv-a"), b: $("hv-b"), c: $("hv-c"), eab: $("hv-eab"), ebc: $("hv-ebc"),
+    ra: $("hv-ra"), rb: $("hv-rb"), aSub: $("hv-a-sub"), used: $("hv-used"),
+    cursor: $("hv-cursor"), expiry: $("hv-expiry"), band: $("hv-band"), later: $("hv-later"),
+    gWait: $("hv-g-wait"), gBad: $("hv-g-bad"), gOk: $("hv-g-ok"),
+    clock: $("hv-clock"), status: $("hv-status"), msg: $("hv-msg"), pause: $("hv-pause"), svg: $("hv")
+  };
+  function state(node, s) { node.classList.toggle("bad", s === "bad"); node.classList.toggle("ok", s === "ok"); }
+  function setMsg(kind, html) {
+    el.status.classList.toggle("bad", kind === "bad");
+    el.status.classList.toggle("ok", kind === "ok");
+    el.msg.innerHTML = html;
+  }
+  // Draw the model at minute t, with the credential lasting credTtl minutes.
+  function render(t, credTtl) {
+    const urlEffective = Math.min(URL_TTL, credTtl);
+    // A fully drained ring is hidden; its round cap would otherwise leave a dot.
+    for (const [ring, life] of [[el.ra, credTtl], [el.rb, urlEffective]]) {
+      const used = Math.min(t / life, 1);
+      ring.setAttribute("stroke-dashoffset", String(RING * used));
+      ring.toggleAttribute("visibility", false);
+      if (used >= 1) ring.setAttribute("visibility", "hidden");
+    }
+    el.aSub.textContent = `aws-sts · ttl ${credTtl}m`;
+    const x = X0 + t * PX_PER_MIN;
+    el.cursor.setAttribute("transform", `translate(${(x - X0).toFixed(2)} 0)`);
+    el.used.setAttribute("x2", x.toFixed(2));
+    el.clock.textContent = `t+${String(Math.floor(t)).padStart(2, "0")}m`;
+    const credDead = t >= credTtl, urlDead = t >= urlEffective;
+    const fixed = credTtl > NEED;
+    state(el.a, credDead ? "bad" : fixed && t >= NEED ? "ok" : "");
+    state(el.eab, credDead ? "bad" : fixed && t >= NEED ? "ok" : "");
+    state(el.b, urlDead ? "bad" : fixed && t >= NEED ? "ok" : "");
+    state(el.used, urlDead ? "bad" : fixed && t >= NEED ? "ok" : "");
+    el.expiry.toggleAttribute("hidden", !urlDead);
+    const done = t >= NEED;
+    const fail = done && urlEffective < NEED;
+    state(el.ebc, fail ? "bad" : done ? "ok" : "");
+    state(el.c, fail ? "bad" : done ? "ok" : "");
+    el.gWait.toggleAttribute("hidden", done);
+    el.gBad.toggleAttribute("hidden", !fail);
+    el.gOk.toggleAttribute("hidden", !(done && !fail));
+    el.band.toggleAttribute("hidden", !fail);
+    el.later.toggleAttribute("hidden", !(fixed && done));
+  }
+
+  const MSG = {
+    run: "Checking · <strong>download</strong> needs <strong>input-video</strong> at +40m",
+    bad: "<strong>VIOLATION · EG003</strong> · needed at +40m, valid until +30m · deficit 10m",
+    fix: "Fix applied · signing-credential ttl 30m → <strong>90m</strong> · checking again",
+    ok: "<strong>VALID</strong> · input-video lasts to +60m, needed at +40m"
+  };
+  // phase: [duration ms, credential ttl, start minute, end minute, message]
+  const PHASES = [
+    [5200, 30, 0, NEED, "run"],
+    [2800, 30, NEED, NEED, "bad"],
+    [3400, 90, 0, NEED, "fix"],
+    [2800, 90, NEED, NEED, "ok"],
+  ];
+  const kindOf = { run: "", bad: "bad", fix: "", ok: "ok" };
+  let phase = 0, phaseStart = 0, elapsedAtPause = 0, paused = false, visible = false, inView = false, raf = 0;
+  // Runs only while the graph is on screen and the tab is visible.
+  function update() {
+    const v = inView && !document.hidden;
+    if (v === visible) return;
+    visible = v;
+    if (v) play(); else hold();
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (paused || !visible) return;
+    if (!phaseStart) phaseStart = now;
+    let [dur, ttl, from, to, m] = PHASES[phase];
+    let p = (now - phaseStart) / dur;
+    if (p >= 1) {
+      phase = (phase + 1) % PHASES.length;
+      phaseStart = now;
+      [dur, ttl, from, to, m] = PHASES[phase];
+      p = 0;
+      setMsg(kindOf[m], MSG[m]);
+    }
+    render(from + (to - from) * p, ttl);
+    raf = requestAnimationFrame(frame);
+  }
+  function play() { if (!raf && !paused && visible) { phaseStart = phaseStart ? performance.now() - elapsedAtPause : 0; raf = requestAnimationFrame(frame); } }
+  function hold() { if (raf) { cancelAnimationFrame(raf); raf = 0; } elapsedAtPause = phaseStart ? performance.now() - phaseStart : 0; }
+
+  if (reduce) {
+    // Static end state: the violation, with the fix named in the status line.
+    render(NEED, 30);
+    setMsg("bad", `${MSG.bad} · fix: credential ttl <strong>90m</strong> → <strong>VALID</strong>`);
+    el.pause.hidden = true;
+  } else {
+    render(0, 30);
+    setMsg("", MSG.run);
+    el.pause.addEventListener("click", () => {
+      paused = !paused;
+      el.pause.textContent = paused ? "Play" : "Pause";
+      el.pause.setAttribute("aria-pressed", String(paused));
+      if (paused) hold(); else play();
+    });
+    document.addEventListener("visibilitychange", update);
+  }
+
+  /* ---- Reveal on scroll, start animations when they come into view ---- */
+  const reveal = document.querySelectorAll(".rv, .fails > li, #roadmap-list");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    for (const n of reveal) io.observe(n);
+
+    let scenarioStarted = false;
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting) && !scenarioStarted) { scenarioStarted = true; show("without"); obs.disconnect(); }
+    }, { threshold: 0.35 }).observe(svg);
+
+    if (!reduce) {
+      new IntersectionObserver((entries) => {
+        inView = entries[entries.length - 1].isIntersecting;
+        update();
+      }, { threshold: 0.1 }).observe(el.svg);
+    }
+  } else {
+    for (const n of reveal) n.classList.add("in");
+    show("without");
+    if (!reduce) { inView = true; update(); }
+  }
+
+  /* ---- Theme toggle ---- */
   const root = document.documentElement;
-  const themeBtn = document.getElementById("theme");
-  themeBtn.addEventListener("click", () => {
+  $("theme").addEventListener("click", () => {
     const current = root.getAttribute("data-theme") ||
       (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const next = current === "dark" ? "light" : "dark";

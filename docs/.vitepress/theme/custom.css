@@ -1,24 +1,24 @@
 /* Brand colours shared with the landing page (site/index.html). Contrast of
    --vp-c-brand-1 on the page background meets WCAG AA in both themes. */
 :root {
-  --vp-c-brand-1: #b23a0a;
-  --vp-c-brand-2: #9a3208;
-  --vp-c-brand-3: #b23a0a;
-  --vp-c-brand-soft: #fde8dc;
-  --vp-button-brand-bg: #b23a0a;
-  --vp-button-brand-hover-bg: #9a3208;
-  --vp-button-brand-active-bg: #842b07;
+  --vp-c-brand-1: #c8441c;
+  --vp-c-brand-2: #a8390f;
+  --vp-c-brand-3: #c8441c;
+  --vp-c-brand-soft: #fde9e1;
+  --vp-button-brand-bg: #c8441c;
+  --vp-button-brand-hover-bg: #a8390f;
+  --vp-button-brand-active-bg: #8f300c;
 }
 
 .dark {
-  --vp-c-brand-1: #ff8a50;
-  --vp-c-brand-2: #ffa173;
-  --vp-c-brand-3: #e0703a;
-  --vp-c-brand-soft: #3a2317;
-  --vp-button-brand-text: #1b1b19;
-  --vp-button-brand-bg: #ff8a50;
-  --vp-button-brand-hover-bg: #ffa173;
-  --vp-button-brand-active-bg: #e0703a;
+  --vp-c-brand-1: #ff7a4d;
+  --vp-c-brand-2: #ff9670;
+  --vp-c-brand-3: #e8673c;
+  --vp-c-brand-soft: #3a1f15;
+  --vp-button-brand-text: #0b0c10;
+  --vp-button-brand-bg: #ff7a4d;
+  --vp-button-brand-hover-bg: #ff9670;
+  --vp-button-brand-active-bg: #e8673c;
 }
 
 /* Code-block language badges (sh, yaml, ...) use the body text-2 colour so they
